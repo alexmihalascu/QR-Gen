@@ -5,27 +5,29 @@ const baseTheme = {
     values: { xs: 0, sm: 600, md: 900, lg: 1200, xl: 1536 },
   },
   shape: {
-    borderRadius: 12,
+    borderRadius: 16,
   },
   typography: {
-    fontFamily: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
+    fontFamily: "'Space Grotesk', 'Manrope', 'Segoe UI', sans-serif",
     fontWeightLight: 300,
     fontWeightRegular: 400,
     fontWeightMedium: 500,
     fontWeightBold: 700,
     h1: {
-      fontWeight: 700,
-      fontSize: 'clamp(2rem, 8vw, 2.5rem)',
+      fontWeight: 800,
+      fontSize: 'clamp(2.1rem, 8vw, 3rem)',
       lineHeight: 1.2,
+      letterSpacing: '-0.02em',
     },
     h2: {
       fontWeight: 700,
-      fontSize: 'clamp(1.8rem, 6vw, 2rem)',
+      fontSize: 'clamp(1.8rem, 6vw, 2.3rem)',
       lineHeight: 1.3,
+      letterSpacing: '-0.02em',
     },
     h5: {
       fontWeight: 600,
-      fontSize: 'clamp(1.1rem, 4vw, 1.5rem)',
+      fontSize: 'clamp(1.15rem, 4vw, 1.55rem)',
       lineHeight: 1.4,
     },
     h6: {
@@ -55,10 +57,13 @@ const baseTheme = {
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        ':root': {
+          fontFamily: "'Space Grotesk', 'Manrope', 'Segoe UI', sans-serif",
+        },
         body: {
-          transition: 'background-color 0.3s, color 0.3s',
+          transition: 'background-color 0.25s, color 0.25s',
           minHeight: '100vh',
-          scrollBehavior: 'smooth',
+          fontFeatureSettings: '"cv11", "ss01"',
         },
       },
     },
@@ -68,16 +73,11 @@ const baseTheme = {
           backgroundImage: 'none',
           backgroundColor: alpha(
             theme.palette.background.paper,
-            theme.palette.mode === 'dark' ? 0.8 : 0.9
+            theme.palette.mode === 'dark' ? 0.82 : 0.92
           ),
-          backdropFilter: 'blur(12px)',
+          border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.3 : 0.7)}`,
+          backdropFilter: 'blur(10px)',
           transition: theme.transitions.create(['background-color', 'box-shadow', 'border-color']),
-          '&:hover': {
-            boxShadow:
-              theme.palette.mode === 'dark'
-                ? '0 8px 32px rgba(0, 0, 0, 0.3)'
-                : '0 8px 32px rgba(0, 0, 0, 0.1)',
-          },
         }),
       },
       variants: [
@@ -93,21 +93,24 @@ const baseTheme = {
     },
     MuiButton: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           textTransform: 'none',
-          fontWeight: 500,
-          borderRadius: 8,
+          fontWeight: 600,
+          borderRadius: 14,
+          paddingInline: theme.spacing(2.2),
+          letterSpacing: '0.01em',
           boxShadow: 'none',
           '&:hover': {
             boxShadow: 'none',
           },
-        },
+        }),
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme }) => ({
-          backgroundColor: alpha(theme.palette.background.paper, 0.8),
+          borderRadius: 14,
+          backgroundColor: alpha(theme.palette.background.paper, 0.85),
           backdropFilter: 'blur(8px)',
           transition: theme.transitions.create(['background-color', 'box-shadow', 'border-color']),
           '&:hover': {
@@ -120,6 +123,16 @@ const baseTheme = {
         }),
       },
     },
+    MuiChip: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          borderRadius: 12,
+          fontWeight: 600,
+          letterSpacing: '0.01em',
+          borderColor: alpha(theme.palette.divider, 0.7),
+        }),
+      },
+    },
   },
 };
 
@@ -128,17 +141,22 @@ export const lightTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#2563eb',
-      dark: '#1e40af',
-      light: '#60a5fa',
+      main: '#0f766e',
+      dark: '#115e59',
+      light: '#2dd4bf',
+    },
+    secondary: {
+      main: '#f97316',
+      dark: '#c2410c',
+      light: '#fdba74',
     },
     background: {
-      default: '#f8fafc',
+      default: '#f5f7f8',
       paper: '#ffffff',
     },
     text: {
       primary: '#0f172a',
-      secondary: '#475569',
+      secondary: '#334155',
     },
   },
 });
@@ -148,17 +166,22 @@ export const darkTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#60a5fa',
-      dark: '#2563eb',
-      light: '#93c5fd',
+      main: '#34d399',
+      dark: '#10b981',
+      light: '#6ee7b7',
+    },
+    secondary: {
+      main: '#fb923c',
+      dark: '#ea580c',
+      light: '#fdba74',
     },
     background: {
-      default: '#0f172a',
-      paper: '#1e293b',
+      default: '#090f1e',
+      paper: '#111a2f',
     },
     text: {
-      primary: '#f1f5f9',
-      secondary: '#94a3b8',
+      primary: '#f8fafc',
+      secondary: '#a8b1c2',
     },
   },
 });

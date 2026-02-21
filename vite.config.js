@@ -59,7 +59,7 @@ export default defineConfig({
           'material': ['@mui/material', '@emotion/react', '@emotion/styled'],
           'icons': ['@mui/icons-material'],
           'features': ['qrcode.react', 'pigeon-maps'],
-          'utils': ['lodash', 'file-saver', 'jspdf']
+          'utils': ['file-saver', 'jspdf', 'libphonenumber-js']
         },
         chunkFileNames: 'assets/[name].[hash].js',
         assetFileNames: 'assets/[name].[hash][extname]',

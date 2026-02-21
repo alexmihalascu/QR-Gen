@@ -1,196 +1,100 @@
-import { alpha, Box, Container, useTheme } from '@mui/material';
-import { AnimatePresence, motion } from 'framer-motion';
-import React, { useEffect } from 'react';
+import { alpha, Box, Container, useMediaQuery, useTheme } from '@mui/material';
+import { motion } from 'framer-motion';
 import Footer from './Footer';
 import Header from './Header';
 
-// Background patterns with SVG
-const BackgroundPatterns = () => {
+const AmbientBackground = () => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   return (
     <Box
       sx={{
         position: 'fixed',
-        width: '100%',
-        height: '100%',
+        inset: 0,
+        zIndex: -1,
         overflow: 'hidden',
         pointerEvents: 'none',
-        zIndex: -1,
       }}
     >
-      {/* Top-right gradient blob */}
-      <Box
-        component={motion.div}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0.7, 0.5], x: [50, 0], y: [-50, 0] }}
-        transition={{ duration: 2, ease: 'easeOut' }}
-        sx={{
-          position: 'absolute',
-          top: '-15%',
-          right: '-10%',
-          width: '50%',
-          height: '50%',
-          borderRadius: '50%',
-          filter: 'blur(100px)',
-          background: `radial-gradient(circle, ${alpha(
-            theme.palette.primary.main,
-            isDark ? 0.15 : 0.1
-          )} 0%, ${alpha(theme.palette.primary.main, 0)} 70%)`,
-          opacity: 0.5,
-        }}
-      />
-
-      {/* Bottom-left gradient blob */}
-      <Box
-        component={motion.div}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0.8, 0.6], x: [-50, 0], y: [50, 0] }}
-        transition={{ duration: 2, delay: 0.5, ease: 'easeOut' }}
-        sx={{
-          position: 'absolute',
-          bottom: '-15%',
-          left: '-10%',
-          width: '40%',
-          height: '40%',
-          borderRadius: '50%',
-          filter: 'blur(120px)',
-          background: `radial-gradient(circle, ${alpha(
-            theme.palette.secondary.main,
-            isDark ? 0.15 : 0.1
-          )} 0%, ${alpha(theme.palette.secondary.main, 0)} 70%)`,
-          opacity: 0.6,
-        }}
-      />
-
-      {/* Subtle grid pattern overlay */}
       <Box
         sx={{
           position: 'absolute',
           inset: 0,
-          opacity: isDark ? 0.05 : 0.025,
-          backgroundImage: `radial-gradient(${alpha(
-            theme.palette.text.primary,
-            0.5
-          )} 1px, transparent 1px)`,
-          backgroundSize: '30px 30px',
+          background:
+            theme.palette.mode === 'dark'
+              ? isMobile
+                ? 'radial-gradient(circle at 20% 15%, rgba(52, 211, 153, 0.16), transparent 44%)'
+                : 'radial-gradient(circle at 12% 14%, rgba(52, 211, 153, 0.18), transparent 40%), radial-gradient(circle at 88% 90%, rgba(251, 146, 60, 0.18), transparent 38%)'
+              : isMobile
+              ? 'radial-gradient(circle at 20% 15%, rgba(15, 118, 110, 0.14), transparent 46%)'
+              : 'radial-gradient(circle at 10% 12%, rgba(15, 118, 110, 0.18), transparent 42%), radial-gradient(circle at 86% 88%, rgba(249, 115, 22, 0.18), transparent 38%)',
+        }}
+      />
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          opacity: isMobile ? 0.08 : theme.palette.mode === 'dark' ? 0.24 : 0.34,
+          backgroundImage: `linear-gradient(${alpha(theme.palette.text.primary, 0.08)} 1px, transparent 1px), linear-gradient(90deg, ${alpha(theme.palette.text.primary, 0.08)} 1px, transparent 1px)`,
+          backgroundSize: isMobile ? '28px 28px' : '22px 22px',
+          maskImage: 'radial-gradient(circle at 50% 50%, black, transparent 80%)',
+        }}
+      />
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          background: `linear-gradient(180deg, ${alpha(theme.palette.background.default, 0)} 0%, ${alpha(theme.palette.background.default, 0.95)} 100%)`,
         }}
       />
     </Box>
   );
 };
 
-// Main scroll progress indicator
-const ScrollProgress = () => {
-  const theme = useTheme();
-  const [scrollProgress, setScrollProgress] = React.useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const totalScroll =
-        document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const currentProgress = Math.min(window.scrollY / totalScroll, 1);
-      setScrollProgress(currentProgress);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  if (scrollProgress === 0) return null;
-
-  return (
-    <Box
-      component={motion.div}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      sx={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        height: '3px',
-        width: `${scrollProgress * 100}%`,
-        background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-        zIndex: 2000,
-        boxShadow: `0 0 10px ${alpha(theme.palette.primary.main, 0.5)}`,
-      }}
-    />
-  );
-};
-
 const Layout = ({ children }) => {
   const theme = useTheme();
-  const mainVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-        when: 'beforeChildren',
-        staggerChildren: 0.1,
-      },
-    },
-  };
 
   return (
     <Box
       sx={{
+        minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        minHeight: '100vh',
-        bgcolor: 'background.default',
-        transition: theme.transitions.create(['background-color'], {
-          duration: theme.transitions.duration.standard,
-        }),
         position: 'relative',
-        overflowX: 'hidden',
+        overflowX: 'clip',
+        bgcolor: 'background.default',
       }}
     >
-      <BackgroundPatterns />
-      <AnimatePresence>
-        <ScrollProgress />
-      </AnimatePresence>
-
+      <AmbientBackground />
       <Header />
 
       <Container
+        maxWidth="xl"
         component={motion.main}
-        variants={mainVariants}
-        initial="hidden"
-        animate="visible"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
         sx={{
           flex: 1,
-          py: { xs: 4, md: 6 },
-          display: 'flex',
-          flexDirection: 'column',
-          gap: { xs: 4, md: 5 },
-          width: '100%',
-          maxWidth: {
-            xs: '100%',
-            sm: '600px',
-            md: '900px',
-            lg: '1100px',
-          },
-          mx: 'auto',
-          px: { xs: 2, sm: 3, md: 4 },
-          position: 'relative',
+          pt: { xs: 12, md: 14 },
+          pb: { xs: 4, md: 6 },
+          px: { xs: 1.5, sm: 2.5, md: 4 },
         }}
       >
         <Box
           sx={{
-            backgroundImage: isDarkMode =>
-              isDarkMode
-                ? 'radial-gradient(circle at 50% 50%, rgba(25, 118, 210, 0.05), transparent 70%)'
-                : 'radial-gradient(circle at 50% 50%, rgba(25, 118, 210, 0.03), transparent 60%)',
-            borderRadius: '24px',
-            padding: { xs: 2, sm: 3, md: 4 },
+            borderRadius: { xs: 3, md: 4 },
+            border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.28 : 0.56)}`,
+            background:
+              theme.palette.mode === 'dark'
+                ? `linear-gradient(150deg, ${alpha(theme.palette.background.paper, 0.92)} 0%, ${alpha('#0d1426', 0.92)} 100%)`
+                : `linear-gradient(150deg, ${alpha('#ffffff', 0.94)} 0%, ${alpha('#f8fafc', 0.96)} 100%)`,
             boxShadow:
               theme.palette.mode === 'dark'
-                ? `0 0 40px ${alpha(theme.palette.background.paper, 0.1)}`
-                : `0 0 40px ${alpha(theme.palette.background.paper, 0.5)}`,
+                ? `0 24px 60px ${alpha('#020617', 0.55)}`
+                : `0 24px 60px ${alpha('#0f172a', 0.12)}`,
+            overflow: 'hidden',
           }}
         >
           {children}

@@ -14,7 +14,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Enhanced color input with modern aesthetic
 const ColorInput = styled('input')(({ theme }) => ({
@@ -103,8 +103,11 @@ const ColorPicker = ({ label, color, onChange }) => {
   const [anchorEl, setAnchorEl] = useState(null);
 
   useEffect(() => {
-    if (color && !recentColors.includes(color) && color.match(/^#[0-9A-F]{6}$/i)) {
-      setRecentColors(prev => [color, ...prev.slice(0, 5)]);
+    if (color && color.match(/^#[0-9A-F]{6}$/i)) {
+      setRecentColors(prev => {
+        if (prev.includes(color)) return prev;
+        return [color, ...prev.slice(0, 5)];
+      });
     }
   }, [color]);
 

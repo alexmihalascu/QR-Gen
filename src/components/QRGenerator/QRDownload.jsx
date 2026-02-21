@@ -1,16 +1,24 @@
 import styled from '@emotion/styled';
 import {
+  ArrowDropDown,
   CodeOutlined,
   ContentCopyOutlined,
   ImageOutlined,
+  LinkOutlined,
   PictureAsPdfOutlined,
   ShareOutlined,
 } from '@mui/icons-material';
 import {
+  alpha,
   Alert,
   Box,
   CircularProgress,
+  Divider,
   Fade,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
   Snackbar,
   Stack,
   Tooltip,
@@ -19,12 +27,9 @@ import {
   useTheme,
   Zoom,
 } from '@mui/material';
-import { saveAs } from 'file-saver';
 import { AnimatePresence, motion } from 'framer-motion';
-import { jsPDF } from 'jspdf';
-import React, { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
-// Enhanced styled button with animations and improved styling
 const DownloadButton = styled(motion.button)(({ theme, format, isMobile }) => {
   const getColorByFormat = () => {
     const colors = {
@@ -43,32 +48,33 @@ const DownloadButton = styled(motion.button)(({ theme, format, isMobile }) => {
   return {
     background:
       theme.palette.mode === 'dark'
-        ? `linear-gradient(135deg, ${color.dark}, ${color.main})`
-        : `linear-gradient(135deg, ${color.main}, ${color.light})`,
-    border: 'none',
-    borderRadius: theme.shape.borderRadius * 2,
-    padding: theme.spacing(isMobile ? 1 : 1.5),
+        ? `linear-gradient(140deg, ${alpha(color.main, 0.92)}, ${alpha(color.dark, 0.92)})`
+        : `linear-gradient(140deg, ${color.main}, ${color.dark})`,
+    border: `1px solid ${alpha(color.light, 0.45)}`,
+    borderRadius: 14,
+    padding: theme.spacing(isMobile ? 0.95 : 1.5),
     color: '#fff',
     fontFamily: theme.typography.fontFamily,
-    fontSize: theme.typography.pxToRem(isMobile ? 13 : 14),
-    fontWeight: 600,
+    fontSize: theme.typography.pxToRem(isMobile ? 12 : 14),
+    fontWeight: 700,
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
-    gap: theme.spacing(0.75),
+    gap: theme.spacing(0.7),
     width: '100%',
-    height: isMobile ? 40 : 48,
+    height: isMobile ? 44 : 48,
     maxWidth: '100%',
     justifyContent: 'center',
+    whiteSpace: 'nowrap',
     transition: theme.transitions.create(['transform', 'box-shadow', 'background', 'opacity'], {
       duration: 200,
     }),
-    boxShadow: `0 4px 14px ${
+    boxShadow: `0 8px 20px ${
       theme.palette.mode === 'dark'
-        ? 'rgba(0, 0, 0, 0.4)'
+        ? 'rgba(0, 0, 0, 0.35)'
         : `rgba(${parseInt(color.main.slice(1, 3), 16)},
                 ${parseInt(color.main.slice(3, 5), 16)},
-                ${parseInt(color.main.slice(5, 7), 16)}, 0.25)`
+                ${parseInt(color.main.slice(5, 7), 16)}, 0.2)`
     }`,
     position: 'relative',
     overflow: 'hidden',
@@ -89,17 +95,17 @@ const DownloadButton = styled(motion.button)(({ theme, format, isMobile }) => {
 
     '&:hover:not(:disabled)': {
       transform: 'translateY(-2px)',
-      boxShadow: `0 6px 20px ${
+      boxShadow: `0 10px 24px ${
         theme.palette.mode === 'dark'
           ? 'rgba(0, 0, 0, 0.5)'
           : `rgba(${parseInt(color.main.slice(1, 3), 16)},
                   ${parseInt(color.main.slice(3, 5), 16)},
-                  ${parseInt(color.main.slice(5, 7), 16)}, 0.35)`
+                  ${parseInt(color.main.slice(5, 7), 16)}, 0.28)`
       }`,
       background:
         theme.palette.mode === 'dark'
-          ? `linear-gradient(135deg, ${color.main}, ${color.light})`
-          : `linear-gradient(135deg, ${color.dark}, ${color.main})`,
+          ? `linear-gradient(140deg, ${alpha(color.light, 0.95)}, ${alpha(color.main, 0.95)})`
+          : `linear-gradient(140deg, ${color.dark}, ${color.main})`,
     },
 
     '&:active:not(:disabled)': {
@@ -125,27 +131,19 @@ const DownloadButton = styled(motion.button)(({ theme, format, isMobile }) => {
     },
 
     '& svg': {
-      fontSize: theme.typography.pxToRem(isMobile ? 18 : 20),
+      fontSize: theme.typography.pxToRem(isMobile ? 17 : 20),
       color: 'inherit',
+      flexShrink: 0,
     },
   };
 });
 
-// Loading indicator component
 const LoadingIndicator = ({ size = 20 }) => (
   <Box sx={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-    <CircularProgress
-      size={size}
-      color="inherit"
-      thickness={4}
-      sx={{
-        animationDuration: '0.8s',
-      }}
-    />
+    <CircularProgress size={size} color="inherit" thickness={4} sx={{ animationDuration: '0.8s' }} />
   </Box>
 );
 
-// Button animation variants
 const buttonVariants = {
   initial: { opacity: 0, y: 20 },
   animate: index => ({
@@ -163,27 +161,51 @@ const buttonVariants = {
 const QRDownload = ({ qrRef, qrData, options = {} }) => {
   const [loadingType, setLoadingType] = useState('');
   const [message, setMessage] = useState({ type: null, text: '' });
+  const [shareMenuAnchor, setShareMenuAnchor] = useState(null);
+  const [copyMenuAnchor, setCopyMenuAnchor] = useState(null);
   const theme = useTheme();
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const canShare = Boolean(navigator?.share);
 
-  // Check if we're in desktop environment
-  const isDesktop = !isMobile && !isIOS;
+  const canShare = Boolean(navigator?.share);
+  const canShareFiles = typeof navigator?.canShare === 'function';
+  const canCopyImageClipboard = Boolean(window.ClipboardItem && navigator?.clipboard?.write);
+  const canCopyImageFallback = Boolean(
+    navigator?.clipboard?.writeText || document.queryCommandSupported?.('copy')
+  );
+  const canAttemptCopyImage = canCopyImageClipboard || canCopyImageFallback;
+
+  const detectedUrl = useMemo(() => {
+    const value = qrData?.trim?.() || '';
+    return /^https?:\/\/\S+$/i.test(value) ? value : '';
+  }, [qrData]);
+
+  const shareMessage = useMemo(() => {
+    if (!qrData) return '';
+    if (detectedUrl) return `Scan or open this link: ${detectedUrl}`;
+    return qrData.length > 120 ? `${qrData.slice(0, 120)}...` : qrData;
+  }, [detectedUrl, qrData]);
+
+  const closeShareMenu = useCallback(() => {
+    setShareMenuAnchor(null);
+  }, []);
+
+  const closeCopyMenu = useCallback(() => {
+    setCopyMenuAnchor(null);
+  }, []);
 
   const getFormattedInput = useCallback(data => {
     if (!data) return 'unknown';
 
-    // Try to determine the data type and format filename accordingly
     if (data.includes(':')) {
       const [type, content] = data.split(':');
 
       switch (type) {
         case 'tel':
           return (content?.replace(/[^0-9+]/g, '') || 'unknown').substring(0, 20);
-        case 'WIFI':
+        case 'WIFI': {
           const ssid = data.match(/S:(.*?);/)?.[1] || 'unknown';
           return ssid.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 20);
+        }
         case 'mailto':
           return (content?.split('@')?.[0]?.replace(/[^a-zA-Z0-9]/g, '_') || 'unknown').substring(
             0,
@@ -207,20 +229,17 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
             return 'url';
           }
         default:
-          // For other types, just use a basic approach
           return data.substring(0, 20).replace(/[^a-zA-Z0-9]/g, '_') || 'unknown';
       }
-    } else {
-      // Plain text or unknown format
-      return data.substring(0, 20).replace(/[^a-zA-Z0-9]/g, '_') || 'unknown';
     }
+
+    return data.substring(0, 20).replace(/[^a-zA-Z0-9]/g, '_') || 'unknown';
   }, []);
 
   const getFileName = useCallback(
     format => {
       const timestamp = new Date().toISOString().slice(0, 19).replace(/[:.]/g, '-');
 
-      // Identify content type for better file naming
       let type = 'text';
       if (qrData?.startsWith('tel:')) type = 'phone';
       else if (qrData?.startsWith('WIFI:')) type = 'wifi';
@@ -239,9 +258,7 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
 
   const svgToCanvas = useCallback(
     async (svg, size) => {
-      if (!svg) {
-        throw new Error('SVG element not found');
-      }
+      if (!svg) throw new Error('SVG element not found');
 
       const svgData = new XMLSerializer().serializeToString(svg);
       const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
@@ -249,23 +266,21 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
 
       try {
         const canvas = document.createElement('canvas');
-        const scale = window.devicePixelRatio || 1; // For high-DPI displays
+        const scale = window.devicePixelRatio || 1;
         const ctx = canvas.getContext('2d');
 
         const img = await new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = reject;
-          img.src = url;
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = url;
         });
 
-        // Use higher resolution for better quality
         canvas.width = size * scale;
         canvas.height = size * scale;
         canvas.style.width = `${size}px`;
         canvas.style.height = `${size}px`;
 
-        // Enable anti-aliasing and high quality image rendering
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.scale(scale, scale);
@@ -281,6 +296,35 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
     [options.bgColor]
   );
 
+  const getPngBlob = useCallback(async () => {
+    const svg = qrRef.current?.querySelector('svg');
+    if (!svg) throw new Error('SVG element not found');
+
+    const canvas = await svgToCanvas(svg, options.size || 512);
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(
+        blob => {
+          if (blob) resolve(blob);
+          else reject(new Error('Failed to create image blob'));
+        },
+        'image/png',
+        1
+      );
+    });
+  }, [options.size, qrRef, svgToCanvas]);
+
+  const blobToDataURL = useCallback(
+    blob =>
+      new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      }),
+    []
+  );
+
   const downloadSVG = useCallback(async () => {
     if (!qrRef.current) throw new Error('QR reference not found');
 
@@ -290,27 +334,71 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
     const svgData = new XMLSerializer().serializeToString(svg);
     const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
     const fileName = getFileName('svg');
+    const { saveAs } = await import('file-saver');
 
     saveAs(blob, fileName);
   }, [qrRef, getFileName]);
 
+  const copyTextValue = useCallback(async text => {
+    await navigator.clipboard.writeText(text);
+  }, []);
+
   const copyToClipboard = useCallback(async () => {
-    if (!qrRef.current || !qrData) {
+    if (!qrData) {
       setMessage({ type: 'error', text: 'No QR data to copy' });
       return;
     }
 
-    setLoadingType('copy');
+    closeCopyMenu();
+    setLoadingType('copy-text');
     try {
-      await navigator.clipboard.writeText(qrData);
-      setMessage({ type: 'success', text: 'QR data copied to clipboard' });
+      await copyTextValue(qrData);
+      setMessage({ type: 'success', text: 'QR text copied to clipboard' });
     } catch (err) {
-      console.error('Copy error:', err);
-      setMessage({ type: 'error', text: 'Failed to copy QR data' });
+      console.error('Copy text error:', err);
+      setMessage({ type: 'error', text: 'Failed to copy QR text' });
     } finally {
       setLoadingType('');
     }
-  }, [qrRef, qrData]);
+  }, [closeCopyMenu, copyTextValue, qrData]);
+
+  const copyDetectedUrl = useCallback(async () => {
+    if (!detectedUrl) {
+      setMessage({ type: 'error', text: 'No URL found in this QR payload' });
+      return;
+    }
+
+    closeCopyMenu();
+    setLoadingType('copy-link');
+    try {
+      await copyTextValue(detectedUrl);
+      setMessage({ type: 'success', text: 'URL copied to clipboard' });
+    } catch (err) {
+      console.error('Copy url error:', err);
+      setMessage({ type: 'error', text: 'Failed to copy URL' });
+    } finally {
+      setLoadingType('');
+    }
+  }, [closeCopyMenu, copyTextValue, detectedUrl]);
+
+  const copyShareMessage = useCallback(async () => {
+    if (!shareMessage) {
+      setMessage({ type: 'error', text: 'No share text available' });
+      return;
+    }
+
+    closeShareMenu();
+    setLoadingType('share-copy');
+    try {
+      await copyTextValue(shareMessage);
+      setMessage({ type: 'success', text: 'Share message copied' });
+    } catch (err) {
+      console.error('Copy share text error:', err);
+      setMessage({ type: 'error', text: 'Failed to copy share message' });
+    } finally {
+      setLoadingType('');
+    }
+  }, [closeShareMenu, copyTextValue, shareMessage]);
 
   const downloadQR = useCallback(
     async format => {
@@ -322,13 +410,24 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
       setLoadingType(format);
       try {
         const svg = qrRef.current.querySelector('svg');
-        const size = options?.size || 1024; // Use larger size for better quality
+        const size = options?.size || 1024;
         const fileName = getFileName(format);
 
         switch (format) {
           case 'png': {
             const canvas = await svgToCanvas(svg, size);
-            canvas.toBlob(blob => saveAs(blob, fileName), 'image/png', 1);
+            const blob = await new Promise((resolve, reject) => {
+              canvas.toBlob(
+                blobData => {
+                  if (blobData) resolve(blobData);
+                  else reject(new Error('Failed to create PNG blob'));
+                },
+                'image/png',
+                1
+              );
+            });
+            const { saveAs } = await import('file-saver');
+            saveAs(blob, fileName);
             break;
           }
           case 'svg': {
@@ -337,34 +436,25 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
           }
           case 'pdf': {
             const canvas = await svgToCanvas(svg, size);
-            const pdf = new jsPDF({
-              orientation: 'portrait',
-              unit: 'mm',
-              format: 'a4',
-            });
+            const { jsPDF } = await import('jspdf');
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-            // Add title
             const title = `QR Code: ${qrData.substring(0, 30)}${qrData.length > 30 ? '...' : ''}`;
             pdf.setFontSize(16);
             pdf.text(title, 20, 20);
 
-            // Add QR code
             const imgData = canvas.toDataURL('image/png', 1);
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = pdf.internal.pageSize.getHeight();
             const margin = 20;
             const imageSize = Math.min(pdfWidth - 2 * margin, pdfHeight - 2 * margin - 20);
-
-            // Center the QR code
             const xPos = (pdfWidth - imageSize) / 2;
             pdf.addImage(imgData, 'PNG', xPos, 30, imageSize, imageSize);
 
-            // Add data text at bottom
             pdf.setFontSize(10);
-            const dataText = qrData.length > 80 ? qrData.substring(0, 80) + '...' : qrData;
+            const dataText = qrData.length > 80 ? `${qrData.substring(0, 80)}...` : qrData;
             pdf.text(dataText, 20, pdfHeight - 20);
 
-            // Add timestamp
             const timestamp = new Date().toLocaleString();
             pdf.setFontSize(8);
             pdf.text(`Generated: ${timestamp}`, pdfWidth - 60, pdfHeight - 10);
@@ -375,6 +465,7 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
           default:
             throw new Error(`Unsupported format: ${format}`);
         }
+
         setMessage({ type: 'success', text: `Downloaded as ${format.toUpperCase()}` });
       } catch (err) {
         console.error('Download error:', err);
@@ -383,113 +474,269 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
         setLoadingType('');
       }
     },
-    [qrRef, qrData, options?.size, getFileName, svgToCanvas, downloadSVG]
+    [downloadSVG, getFileName, options?.size, qrData, qrRef, svgToCanvas]
   );
 
-  const handleShare = useCallback(async () => {
+  const handleShareImage = useCallback(async () => {
     if (!qrRef.current || !qrData) {
       setMessage({ type: 'error', text: 'Generate a QR code first' });
       return;
     }
 
-    setLoadingType('share');
+    if (!canShare) {
+      setMessage({ type: 'error', text: 'Share is not available on this device' });
+      return;
+    }
+
+    setLoadingType('share-image');
+    closeShareMenu();
     try {
-      const svg = qrRef.current.querySelector('svg');
-      if (!svg) throw new Error('SVG element not found');
-
-      const canvas = await svgToCanvas(svg, options.size || 512);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1));
-
-      if (!blob) throw new Error('Failed to create image blob');
-
-      const file = new File([blob], getFileName('png'), {
-        type: 'image/png',
-      });
-
-      // Prepare share data
+      const blob = await getPngBlob();
+      const file = new File([blob], getFileName('png'), { type: 'image/png' });
       const shareData = {
         title: 'QR Code',
-        text: qrData.length > 50 ? qrData.substring(0, 50) + '...' : qrData,
+        text: qrData.length > 50 ? `${qrData.substring(0, 50)}...` : qrData,
         files: [file],
       };
 
-      try {
-        // Try sharing with files
+      if (!canShareFiles || !navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: shareData.title, text: shareData.text, url: detectedUrl || undefined });
+      } else {
         await navigator.share(shareData);
-        setMessage({ type: 'success', text: 'Shared successfully!' });
-      } catch (shareError) {
-        // Fallback to URL only sharing
-        await navigator.share({
-          title: shareData.title,
-          text: shareData.text,
-          url: canvas.toDataURL('image/png'),
-        });
-        setMessage({ type: 'success', text: 'Shared successfully!' });
       }
+
+      setMessage({ type: 'success', text: 'Shared successfully' });
     } catch (err) {
       if (err.name !== 'AbortError') {
-        console.error('Share error:', err);
-        setMessage({ type: 'error', text: 'Failed to share QR code' });
+        console.error('Share image error:', err);
+        setMessage({ type: 'error', text: 'Failed to share QR image' });
       }
     } finally {
       setLoadingType('');
     }
-  }, [qrRef, qrData, options.size, getFileName, svgToCanvas]);
+  }, [canShare, canShareFiles, closeShareMenu, detectedUrl, getFileName, getPngBlob, qrData, qrRef]);
 
-  const renderButton = (format, label, icon, onClick, index) => (
-    <Tooltip
-      key={`btn-${format}`}
-      title={
-        !!loadingType || !qrData
-          ? ''
-          : `${format === 'copy' ? 'Copy' : format === 'share' ? 'Share' : 'Download as'} ${label}`
+  const handleShareText = useCallback(async () => {
+    if (!qrData) {
+      setMessage({ type: 'error', text: 'No QR text to share' });
+      return;
+    }
+
+    if (!canShare) {
+      setMessage({ type: 'error', text: 'Share is not available on this device' });
+      return;
+    }
+
+    setLoadingType('share-text');
+    closeShareMenu();
+    try {
+      await navigator.share({ title: 'QR Code', text: qrData });
+      setMessage({ type: 'success', text: 'Text shared successfully' });
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        console.error('Share text error:', err);
+        setMessage({ type: 'error', text: 'Failed to share text' });
       }
-      arrow
-      placement="top"
-    >
-      <Box sx={{ width: '100%' }}>
-        <motion.div
-          variants={buttonVariants}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          custom={index}
-        >
-          <DownloadButton
-            format={format}
-            onClick={onClick}
-            disabled={!!loadingType || !qrData}
-            whileTap={{ scale: 0.95 }}
-            isMobile={isMobile}
+    } finally {
+      setLoadingType('');
+    }
+  }, [canShare, closeShareMenu, qrData]);
+
+  const handleShareUrl = useCallback(async () => {
+    if (!detectedUrl) {
+      setMessage({ type: 'error', text: 'No URL found in this QR payload' });
+      return;
+    }
+
+    if (!canShare) {
+      setMessage({ type: 'error', text: 'Share is not available on this device' });
+      return;
+    }
+
+    setLoadingType('share-url');
+    closeShareMenu();
+    try {
+      await navigator.share({ title: 'QR Link', text: 'Open this link', url: detectedUrl });
+      setMessage({ type: 'success', text: 'URL shared successfully' });
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        console.error('Share url error:', err);
+        setMessage({ type: 'error', text: 'Failed to share URL' });
+      }
+    } finally {
+      setLoadingType('');
+    }
+  }, [canShare, closeShareMenu, detectedUrl]);
+
+  const handleCopyImage = useCallback(async () => {
+    if (!qrData) {
+      setMessage({ type: 'error', text: 'Generate a QR code first' });
+      return;
+    }
+
+    if (!window.isSecureContext) {
+      setMessage({ type: 'error', text: 'Image copy requires HTTPS or localhost.' });
+      return;
+    }
+
+    if (!canAttemptCopyImage) {
+      setMessage({ type: 'error', text: 'Copy image is not supported on this browser' });
+      return;
+    }
+
+    closeCopyMenu();
+    closeShareMenu();
+    setLoadingType('copy-image');
+
+    try {
+      const blob = await getPngBlob();
+
+      if (canCopyImageClipboard) {
+        await navigator.clipboard.write([
+          new window.ClipboardItem({
+            'image/png': blob,
+          }),
+        ]);
+        setMessage({ type: 'success', text: 'QR image copied to clipboard' });
+      } else if (navigator?.clipboard?.writeText) {
+        const dataUrl = await blobToDataURL(blob);
+        await navigator.clipboard.writeText(dataUrl);
+        setMessage({
+          type: 'info',
+          text: 'Direct image paste not available. PNG Data URL copied instead.',
+        });
+      } else {
+        const dataUrl = await blobToDataURL(blob);
+
+        const sandbox = document.createElement('div');
+        sandbox.contentEditable = 'true';
+        sandbox.style.position = 'fixed';
+        sandbox.style.left = '-9999px';
+        sandbox.style.top = '0';
+        sandbox.style.opacity = '0';
+
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        sandbox.appendChild(img);
+        document.body.appendChild(sandbox);
+
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(sandbox);
+        selection.removeAllRanges();
+        selection.addRange(range);
+
+        const copied = document.execCommand('copy');
+        selection.removeAllRanges();
+        document.body.removeChild(sandbox);
+
+        if (copied) {
+          setMessage({ type: 'success', text: 'QR image copied to clipboard' });
+        } else {
+          throw new Error('Copy command failed');
+        }
+      }
+    } catch (err) {
+      console.error('Copy image error:', err);
+      try {
+        const blob = await getPngBlob();
+        const fileName = getFileName('png');
+        const { saveAs } = await import('file-saver');
+        saveAs(blob, fileName);
+        setMessage({
+          type: 'info',
+          text: 'Clipboard blocked image copy. PNG was downloaded instead.',
+        });
+      } catch (fallbackErr) {
+        console.error('Fallback download error:', fallbackErr);
+        setMessage({ type: 'error', text: 'Failed to copy image' });
+      }
+    } finally {
+      setLoadingType('');
+    }
+  }, [
+    blobToDataURL,
+    canAttemptCopyImage,
+    canCopyImageClipboard,
+    closeCopyMenu,
+    closeShareMenu,
+    getFileName,
+    getPngBlob,
+    qrData,
+  ]);
+
+  const renderButton = (format, label, icon, onClick, index) => {
+    const isBusy =
+      loadingType === format ||
+      (format === 'copy' && loadingType.startsWith('copy')) ||
+      (format === 'share' && loadingType.startsWith('share'));
+
+    return (
+      <Tooltip
+        key={`btn-${format}`}
+        title={
+          !!loadingType || !qrData
+            ? ''
+            : format === 'copy'
+            ? 'Open copy actions'
+            : format === 'share'
+            ? 'Open share actions'
+            : `Download as ${label}`
+        }
+        arrow
+        placement="top"
+      >
+        <Box sx={{ width: '100%' }}>
+          <motion.div
+            variants={buttonVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            custom={index}
           >
-            {loadingType === format ? <LoadingIndicator size={isMobile ? 16 : 20} /> : icon}
-            {isMobile ? '' : label}
-          </DownloadButton>
-        </motion.div>
-      </Box>
-    </Tooltip>
-  );
+            <DownloadButton
+              format={format}
+              onClick={onClick}
+              disabled={!!loadingType || !qrData}
+              whileTap={{ scale: 0.95 }}
+              isMobile={isMobile}
+            >
+              {isBusy ? <LoadingIndicator size={isMobile ? 16 : 20} /> : icon}
+              {label}
+            </DownloadButton>
+          </motion.div>
+        </Box>
+      </Tooltip>
+    );
+  };
 
   const buttons = [
     { format: 'png', label: 'PNG', icon: <ImageOutlined />, onClick: () => downloadQR('png') },
     { format: 'svg', label: 'SVG', icon: <CodeOutlined />, onClick: () => downloadQR('svg') },
+    { format: 'pdf', label: 'PDF', icon: <PictureAsPdfOutlined />, onClick: () => downloadQR('pdf') },
     {
-      format: 'pdf',
-      label: 'PDF',
-      icon: <PictureAsPdfOutlined />,
-      onClick: () => downloadQR('pdf'),
+      format: 'copy',
+      label: 'Copy',
+      icon: (
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <ContentCopyOutlined />
+          <ArrowDropDown />
+        </Box>
+      ),
+      onClick: event => setCopyMenuAnchor(event.currentTarget),
     },
-    { format: 'copy', label: 'Copy Text', icon: <ContentCopyOutlined />, onClick: copyToClipboard },
-  ];
-
-  if (canShare) {
-    buttons.push({
+    {
       format: 'share',
       label: 'Share',
-      icon: <ShareOutlined />,
-      onClick: handleShare,
-    });
-  }
+      icon: (
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <ShareOutlined />
+          <ArrowDropDown />
+        </Box>
+      ),
+      onClick: event => setShareMenuAnchor(event.currentTarget),
+    },
+  ];
 
   return (
     <Box sx={{ mt: 4, width: '100%' }}>
@@ -505,32 +752,134 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
               opacity: 0.7,
             }}
           >
-            Generate a QR code to enable download options
+            Generate a QR code to enable download, copy and share options
           </Typography>
         </Fade>
       )}
 
       <AnimatePresence>
-        <Stack
-          direction={{ xs: 'row', sm: 'row' }}
-          spacing={isMobile ? 1 : 2}
+        <Box
           sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: theme.spacing(isMobile ? 1 : 2),
-            justifyContent: 'center',
-            alignItems: 'center',
-            '& > *': {
-              flex: isMobile ? '0 0 calc(33.33% - 8px)' : '1 1 0',
-              minWidth: isMobile ? 0 : 120,
-            },
+            ...(isMobile
+              ? {
+                  position: 'sticky',
+                  bottom: 8,
+                  zIndex: 12,
+                  p: 1,
+                  borderRadius: 2,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+                  backgroundColor: alpha(theme.palette.background.paper, 0.86),
+                  backdropFilter: 'blur(8px)',
+                }
+              : {}),
           }}
         >
-          {buttons.map((button, index) =>
-            renderButton(button.format, button.label, button.icon, button.onClick, index)
-          )}
-        </Stack>
+          <Stack
+            direction={{ xs: 'row', sm: 'row' }}
+            spacing={isMobile ? 1 : 2}
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: theme.spacing(isMobile ? 1 : 2),
+              justifyContent: 'center',
+              alignItems: 'center',
+              '& > *': {
+                flex: isMobile ? '0 0 calc(50% - 8px)' : '1 1 0',
+                minWidth: isMobile ? 0 : 120,
+              },
+            }}
+          >
+            {buttons.map((button, index) =>
+              renderButton(button.format, button.label, button.icon, button.onClick, index)
+            )}
+          </Stack>
+        </Box>
       </AnimatePresence>
+
+      <Menu
+        anchorEl={copyMenuAnchor}
+        open={Boolean(copyMenuAnchor)}
+        onClose={closeCopyMenu}
+        PaperProps={{
+          sx: {
+            minWidth: 230,
+            borderRadius: 2,
+            backdropFilter: 'blur(12px)',
+            backgroundColor: alpha(theme.palette.background.paper, 0.9),
+            border: `1px solid ${alpha(theme.palette.divider, 0.4)}`,
+          },
+        }}
+      >
+        <MenuItem onClick={copyToClipboard} disabled={!qrData || !!loadingType}>
+          <ListItemIcon>
+            <ContentCopyOutlined fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Copy QR Text" secondary="Copy payload" />
+        </MenuItem>
+        {detectedUrl && (
+          <MenuItem onClick={copyDetectedUrl} disabled={!qrData || !!loadingType}>
+            <ListItemIcon>
+              <LinkOutlined fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Copy URL" secondary="Copy only the link" />
+          </MenuItem>
+        )}
+        <MenuItem onClick={handleCopyImage} disabled={!qrData || !!loadingType}>
+          <ListItemIcon>
+            <ImageOutlined fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Copy Image" secondary="Paste in chat/docs" />
+        </MenuItem>
+      </Menu>
+
+      <Menu
+        anchorEl={shareMenuAnchor}
+        open={Boolean(shareMenuAnchor)}
+        onClose={closeShareMenu}
+        PaperProps={{
+          sx: {
+            minWidth: 230,
+            borderRadius: 2,
+            backdropFilter: 'blur(12px)',
+            backgroundColor: alpha(theme.palette.background.paper, 0.9),
+            border: `1px solid ${alpha(theme.palette.divider, 0.4)}`,
+          },
+        }}
+      >
+        {canShare && (
+          <MenuItem onClick={handleShareImage} disabled={!qrData || !!loadingType}>
+            <ListItemIcon>
+              <ShareOutlined fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Share Image" secondary="Send QR as PNG" />
+          </MenuItem>
+        )}
+        {canShare && (
+          <MenuItem onClick={handleShareText} disabled={!qrData || !!loadingType}>
+            <ListItemIcon>
+              <ContentCopyOutlined fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Share Text" secondary="Send only payload" />
+          </MenuItem>
+        )}
+        {canShare && detectedUrl && (
+          <MenuItem onClick={handleShareUrl} disabled={!qrData || !!loadingType}>
+            <ListItemIcon>
+              <LinkOutlined fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Share URL" secondary="Send direct link" />
+          </MenuItem>
+        )}
+
+        <Divider sx={{ my: 0.5 }} />
+
+        <MenuItem onClick={copyShareMessage} disabled={!qrData || !!loadingType}>
+          <ListItemIcon>
+            <ContentCopyOutlined fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Copy Share Message" secondary="Ready text for chat" />
+        </MenuItem>
+      </Menu>
 
       <AnimatePresence>
         {message.text && (

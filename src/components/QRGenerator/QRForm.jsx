@@ -34,15 +34,11 @@ import {
   useTheme,
 } from '@mui/material';
 import { motion } from 'framer-motion';
-import { debounce } from 'lodash';
 import { Map, Marker } from 'pigeon-maps';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { debounce } from '../../utils/debounce';
 
-import {
-  formatIncompletePhoneNumber,
-  getCountries,
-  getCountryCallingCode,
-} from 'libphonenumber-js';
+import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
 
 const getFormattedCountries = () => {
   return getCountries()
@@ -57,16 +53,29 @@ const getFormattedCountries = () => {
     .sort((a, b) => a.label.localeCompare(b.label));
 };
 
-const PhoneInput = ({ value, onChange, fullWidth }) => {
+const PhoneInput = ({ value, onChange }) => {
   const [countries] = useState(getFormattedCountries());
   const [country, setCountry] = useState(countries.find(c => c.code === 'RO') || countries[0]);
   const [localNumber, setLocalNumber] = useState('');
   const theme = useTheme();
 
   useEffect(() => {
-    const formattedNumber = formatIncompletePhoneNumber(localNumber, country.code);
     onChange(`+${country.phone}${localNumber}`);
   }, [country, localNumber, onChange]);
+
+  useEffect(() => {
+    if (!value || typeof value !== 'string') return;
+
+    const sortedCountries = [...countries].sort((a, b) => b.phone.length - a.phone.length);
+    const matchedCountry =
+      sortedCountries.find(item => value.startsWith(`+${item.phone}`)) ||
+      countries.find(item => item.code === 'RO') ||
+      countries[0];
+
+    const numberWithoutPrefix = value.replace(`+${matchedCountry.phone}`, '');
+    setCountry(matchedCountry);
+    setLocalNumber(numberWithoutPrefix.replace(/[^\d]/g, ''));
+  }, [value, countries]);
 
   return (
     <Stack spacing={2}>
@@ -147,7 +156,7 @@ const LocationForm = ({ data, onChange }) => {
       });
       setCenter([lat, lng]);
       setError(null);
-    } catch (err) {
+    } catch {
       setError('Failed to fetch address details. Please check your internet connection.');
     } finally {
       setLoading(false);
@@ -185,7 +194,7 @@ const LocationForm = ({ data, onChange }) => {
           });
           setCenter([latitude, longitude]);
           setError(null);
-        } catch (err) {
+        } catch {
           setError(
             'Got location but failed to fetch address details. Please check your internet connection.'
           );
@@ -244,7 +253,18 @@ const LocationForm = ({ data, onChange }) => {
     }
   };
 
-  const handleMapClick = async ({ latLng: [lat, lng] }) => {
+  const resolveLatLng = payload => {
+    if (Array.isArray(payload?.latLng)) return payload.latLng;
+    if (Array.isArray(payload?.anchor)) return payload.anchor;
+    if (Array.isArray(payload)) return payload;
+    return null;
+  };
+
+  const handleMapClick = async payload => {
+    const latLng = resolveLatLng(payload);
+    if (!latLng) return;
+    const [lat, lng] = latLng;
+
     if (isOffline) {
       setError('Cannot fetch address details: No internet connection');
       return;
@@ -262,64 +282,63 @@ const LocationForm = ({ data, onChange }) => {
       });
       setCenter([lat, lng]);
       setError(null);
-    } catch (err) {
+    } catch {
       setError('Failed to fetch address details. Please check your internet connection.');
     } finally {
       setLoading(false);
     }
   };
 
-  const [previewUrl, setPreviewUrl] = useState('');
-
-  const debouncedSearch = useCallback(
-    debounce(async searchQuery => {
-      if (searchQuery.length < 3) return;
-      if (isOffline) {
-        setError('Cannot search address: No internet connection');
-        return;
-      }
-
-      setLoading(true);
-      setError(null);
-
-      try {
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?` +
-            new URLSearchParams({
-              format: 'json',
-              q: searchQuery,
-              limit: 1,
-            })
-        );
-        if (!response.ok) {
-          throw new Error('Search request failed');
+  const debouncedSearch = useMemo(
+    () =>
+      debounce(async searchQuery => {
+        if (searchQuery.length < 3) return;
+        if (isOffline) {
+          setError('Cannot search address: No internet connection');
+          return;
         }
-        const results = await response.json();
 
-        if (results?.[0]) {
-          const { lat, lon, display_name } = results[0];
-          const newLat = Number(lat);
-          const newLng = Number(lon);
+        setLoading(true);
+        setError(null);
 
-          onChange({
-            ...data,
-            lat: newLat.toFixed(6),
-            lng: newLng.toFixed(6),
-            address: display_name,
-          });
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/search?` +
+              new URLSearchParams({
+                format: 'json',
+                q: searchQuery,
+                limit: 1,
+              })
+          );
+          if (!response.ok) {
+            throw new Error('Search request failed');
+          }
+          const results = await response.json();
 
-          setCenter([newLat, newLng]);
-          setError(null);
-        } else {
-          setError('No results found for this address');
+          if (results?.[0]) {
+            const { lat, lon, display_name } = results[0];
+            const newLat = Number(lat);
+            const newLng = Number(lon);
+
+            onChange({
+              ...data,
+              lat: newLat.toFixed(6),
+              lng: newLng.toFixed(6),
+              address: display_name,
+            });
+
+            setCenter([newLat, newLng]);
+            setError(null);
+          } else {
+            setError('No results found for this address');
+          }
+        } catch {
+          setError('Failed to search location. Please check your internet connection.');
+        } finally {
+          setLoading(false);
         }
-      } catch (err) {
-        setError('Failed to search location. Please check your internet connection.');
-      } finally {
-        setLoading(false);
-      }
-    }, 1000),
-    [onChange, data, setCenter, isOffline]
+      }, 700),
+    [isOffline, onChange, data]
   );
 
   useEffect(() => {
@@ -369,7 +388,7 @@ const LocationForm = ({ data, onChange }) => {
       <Box
         sx={{
           width: '100%',
-          height: 300,
+          height: { xs: 220, sm: 280, md: 300 },
           borderRadius: 2,
           overflow: 'hidden',
           border: theme => `1px solid ${theme.palette.divider}`,
@@ -380,14 +399,13 @@ const LocationForm = ({ data, onChange }) => {
             width={50}
             color="#FF0000"
             anchor={[Number(data?.lat) || center[0], Number(data?.lng) || center[1]]}
-            onClick={handleMapClick}
             draggable={true}
             onDragEnd={handleMarkerDrag}
           />
         </Map>
       </Box>
 
-      <Stack direction="row" spacing={2}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
         <StyledInput
           label="Latitude"
           type="number"
@@ -424,18 +442,24 @@ const LocationForm = ({ data, onChange }) => {
 
 const StyledInput = styled(TextField)(({ theme }) => ({
   '.MuiOutlinedInput-root': {
-    borderRadius: theme.shape.borderRadius,
-    backgroundColor: alpha(theme.palette.background.paper, 0.8),
+    borderRadius: 14,
+    backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === 'dark' ? 0.7 : 0.85),
     backdropFilter: 'blur(8px)',
     transition: theme.transitions.create(['background-color', 'box-shadow', 'border-color']),
+    '& .MuiOutlinedInput-notchedOutline': {
+      borderColor: alpha(theme.palette.divider, 0.75),
+    },
 
     '&:hover': {
       backgroundColor: theme.palette.background.paper,
+      '& .MuiOutlinedInput-notchedOutline': {
+        borderColor: alpha(theme.palette.primary.main, 0.5),
+      },
     },
 
     '&.Mui-focused': {
       backgroundColor: theme.palette.background.paper,
-      boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.25)}`,
+      boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.18)}`,
     },
   },
   '.MuiInputLabel-root': {
@@ -443,6 +467,7 @@ const StyledInput = styled(TextField)(({ theme }) => ({
   },
   '.MuiOutlinedInput-input': {
     color: theme.palette.text.primary,
+    minWidth: 0,
   },
   '.MuiInputAdornment-root': {
     color: theme.palette.text.secondary,
@@ -466,18 +491,28 @@ const SocialButton = styled(IconButton)(({ theme, bgcolor }) => ({
 }));
 
 const FormContainer = styled(motion.div)(({ theme }) => ({
-  background: alpha(theme.palette.background.paper, theme.palette.mode === 'dark' ? 0.8 : 0.9),
-  backdropFilter: 'blur(12px)',
-  borderRadius: theme.shape.borderRadius * 2,
-  padding: theme.spacing(3),
+  width: '100%',
+  minWidth: 0,
+  background:
+    theme.palette.mode === 'dark'
+      ? `linear-gradient(160deg, ${alpha(theme.palette.background.paper, 0.8)} 0%, ${alpha('#0f172a', 0.85)} 100%)`
+      : `linear-gradient(160deg, ${alpha('#ffffff', 0.9)} 0%, ${alpha('#f8fafc', 0.96)} 100%)`,
+  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.34 : 0.8)}`,
+  backdropFilter: 'blur(10px)',
+  borderRadius: 18,
+  padding: theme.spacing(2),
+  [theme.breakpoints.up('sm')]: {
+    padding: theme.spacing(3),
+  },
   boxShadow:
     theme.palette.mode === 'dark'
-      ? '0 8px 32px rgba(0, 0, 0, 0.3)'
-      : '0 8px 32px rgba(0, 0, 0, 0.1)',
+      ? '0 14px 36px rgba(2, 6, 23, 0.45)'
+      : '0 14px 36px rgba(15, 23, 42, 0.08)',
 }));
 
 const StyledSelect = styled(Select)(({ theme }) => ({
-  backgroundColor: alpha(theme.palette.background.paper, 0.8),
+  borderRadius: 14,
+  backgroundColor: alpha(theme.palette.background.paper, 0.82),
   backdropFilter: 'blur(8px)',
   '& .MuiSelect-select': {
     color: theme.palette.text.primary,
@@ -497,7 +532,7 @@ const QRForm = ({ type, data, onChange }) => {
   const [showPassword, setShowPassword] = useState(false);
   const theme = useTheme();
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (type === 'wifi' && !data?.ssid) {
       onChange({
         ssid: '',
@@ -505,7 +540,7 @@ const QRForm = ({ type, data, onChange }) => {
         encryption: 'WPA',
       });
     }
-  }, [type]);
+  }, [type, data?.ssid, onChange]);
 
   const handleSocialClick = prefix => {
     const username = data.replace(
@@ -522,7 +557,6 @@ const QRForm = ({ type, data, onChange }) => {
           size="small"
           bgcolor={theme.palette.mode === 'dark' ? '#0A66C2' : '#0077B5'}
           onClick={() => handleSocialClick('https://linkedin.com/in/')}
-          theme={theme}
         >
           <LinkedIn />
         </SocialButton>
@@ -532,7 +566,6 @@ const QRForm = ({ type, data, onChange }) => {
           size="small"
           bgcolor={theme.palette.mode === 'dark' ? '#E1306C' : '#E4405F'}
           onClick={() => handleSocialClick('https://instagram.com/')}
-          theme={theme}
         >
           <Instagram />
         </SocialButton>
@@ -542,7 +575,6 @@ const QRForm = ({ type, data, onChange }) => {
           size="small"
           bgcolor={theme.palette.mode === 'dark' ? '#1877F2' : '#1877F2'}
           onClick={() => handleSocialClick('https://facebook.com/')}
-          theme={theme}
         >
           <Facebook />
         </SocialButton>
@@ -553,34 +585,12 @@ const QRForm = ({ type, data, onChange }) => {
           aria-label="GitHub Profile"
           bgcolor={theme.palette.mode === 'dark' ? '#333' : '#181717'}
           onClick={() => handleSocialClick('https://github.com/')}
-          theme={theme}
         >
           <GitHub />
         </SocialButton>
       </Tooltip>
     </Stack>
   );
-
-  const generateEventContent = data => {
-    if (!data.title || !data.start || !data.end) return '';
-
-    const eventData = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'BEGIN:VEVENT',
-      `SUMMARY:${data.title}`,
-      data.description ? `DESCRIPTION:${data.description}` : '',
-      data.location ? `LOCATION:${data.location}` : '',
-      `DTSTART:${formatDateTime(data.start)}Z`,
-      `DTEND:${formatDateTime(data.end)}Z`,
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    return eventData;
-  };
 
   const renderForm = () => {
     switch (type) {
@@ -697,7 +707,6 @@ const QRForm = ({ type, data, onChange }) => {
             <PhoneInput
               value={data.phone || ''}
               onChange={phone => onChange({ ...data, phone })}
-              fullWidth
             />
             <StyledInput
               label="Address"
@@ -731,7 +740,7 @@ const QRForm = ({ type, data, onChange }) => {
       }
 
       case 'phone':
-        return <PhoneInput value={data || ''} onChange={onChange} fullWidth />;
+        return <PhoneInput value={data || ''} onChange={onChange} />;
 
       case 'sms':
         return (
@@ -739,7 +748,6 @@ const QRForm = ({ type, data, onChange }) => {
             <PhoneInput
               value={data?.phone || ''}
               onChange={phone => onChange({ ...data, phone })}
-              fullWidth
             />
             <StyledInput
               label="Message"

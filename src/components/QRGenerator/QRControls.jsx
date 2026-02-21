@@ -1,12 +1,28 @@
 import styled from '@emotion/styled';
-import { CloudUpload, Delete, Opacity, Palette, ZoomIn, ZoomOut } from '@mui/icons-material';
+import {
+  AutoAwesome,
+  CloudUpload,
+  Delete,
+  Opacity,
+  Palette,
+  RestartAlt,
+  RoundedCorner,
+  ZoomIn,
+  ZoomOut,
+} from '@mui/icons-material';
 import {
   alpha,
   Box,
   Button,
+  Chip,
+  Divider,
+  FormControl,
   FormControlLabel,
   IconButton,
+  InputLabel,
+  MenuItem,
   Popover,
+  Select,
   Slider,
   Stack,
   Switch,
@@ -16,9 +32,9 @@ import {
   useTheme,
 } from '@mui/material';
 import { motion } from 'framer-motion';
-import { debounce } from 'lodash';
-import React, { memo, useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
+import { debounce } from '../../utils/debounce';
 
 const ControlPanel = styled(motion.div)(({ theme }) => ({
   contain: 'content',
@@ -26,15 +42,16 @@ const ControlPanel = styled(motion.div)(({ theme }) => ({
   containIntrinsicSize: '0 500px',
   background:
     theme.palette.mode === 'dark'
-      ? alpha(theme.palette.background.paper, 0.85)
-      : alpha(theme.palette.background.paper, 0.9),
+      ? `linear-gradient(165deg, ${alpha(theme.palette.background.paper, 0.78)} 0%, ${alpha('#0f172a', 0.85)} 100%)`
+      : `linear-gradient(165deg, ${alpha('#ffffff', 0.9)} 0%, ${alpha('#f8fafc', 0.96)} 100%)`,
+  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.34 : 0.8)}`,
   backdropFilter: 'blur(12px)',
-  borderRadius: theme.shape.borderRadius * 2,
+  borderRadius: 18,
   padding: theme.spacing(3),
   boxShadow:
     theme.palette.mode === 'dark'
-      ? '0 8px 32px rgba(0, 0, 0, 0.3)'
-      : '0 8px 32px rgba(0, 0, 0, 0.1)',
+      ? '0 14px 36px rgba(2, 6, 23, 0.45)'
+      : '0 14px 36px rgba(15, 23, 42, 0.08)',
   '@supports not (backdrop-filter: blur(12px))': {
     background:
       theme.palette.mode === 'dark'
@@ -44,8 +61,8 @@ const ControlPanel = styled(motion.div)(({ theme }) => ({
 }));
 
 const StyledHeading = styled(Typography)(({ theme }) => ({
-  fontWeight: 700,
-  fontSize: '1.5rem',
+  fontWeight: 800,
+  fontSize: '1.45rem',
   color: theme.palette.primary.main,
   '@supports (background-clip: text) or (-webkit-background-clip: text)': {
     background:
@@ -201,32 +218,91 @@ const luminance = hex => {
   }
 };
 
-const QRControls = memo(({ options, onChange, qrRef, qrData }) => {
+const QRControls = memo(({ options, onChange }) => {
   const [colorAnchor, setColorAnchor] = useState(null);
   const [activeColor, setActiveColor] = useState(null);
   const [localOptions, setLocalOptions] = useState({
     ...options,
-    logoSize: options.logoSize || 60,
+    logoSize: options.logoSize || 20,
     logoEnabled: options.logoEnabled || false,
     logoImage: options.logoImage || null,
   });
   const fileInputRef = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const debouncedOnChange = useCallback(
-    debounce(newOptions => {
-      onChange(newOptions);
-    }, 100),
-    [onChange]
+  const presetStyles = useMemo(
+    () => [
+      {
+        key: 'clean',
+        label: 'Clean',
+        values: {
+          fgColor: '#111827',
+          bgColor: '#FFFFFF',
+          includeMargin: true,
+          cornerRadius: 0,
+          level: 'H',
+        },
+      },
+      {
+        key: 'night',
+        label: 'Night',
+        values: {
+          fgColor: '#E2E8F0',
+          bgColor: '#0F172A',
+          includeMargin: true,
+          cornerRadius: 8,
+          level: 'H',
+        },
+      },
+      {
+        key: 'ocean',
+        label: 'Ocean',
+        values: {
+          fgColor: '#0F766E',
+          bgColor: '#F0FDFA',
+          includeMargin: true,
+          cornerRadius: 12,
+          level: 'Q',
+        },
+      },
+      {
+        key: 'poster',
+        label: 'Poster',
+        values: {
+          fgColor: '#7C2D12',
+          bgColor: '#FFFBEB',
+          includeMargin: false,
+          cornerRadius: 16,
+          level: 'M',
+        },
+      },
+      {
+        key: 'transparent',
+        label: 'Transparent',
+        values: {
+          fgColor: '#111827',
+          bgColor: 'transparent',
+          includeMargin: true,
+          cornerRadius: 0,
+          level: 'H',
+        },
+      },
+    ],
+    []
   );
 
-  React.useEffect(() => {
+  const debouncedOnChange = useMemo(() => debounce(onChange, 100), [onChange]);
+
+  useEffect(() => {
     setLocalOptions(prevOptions => ({
       ...prevOptions,
       ...options,
     }));
   }, [options]);
+
+  useEffect(() => {
+    return () => debouncedOnChange.cancel();
+  }, [debouncedOnChange]);
 
   const handleOptionChange = useCallback(
     newOptions => {
@@ -288,6 +364,27 @@ const QRControls = memo(({ options, onChange, qrRef, qrData }) => {
     [handleOptionChange]
   );
 
+  const applyPreset = useCallback(
+    preset => {
+      handleOptionChange(preset.values);
+    },
+    [handleOptionChange]
+  );
+
+  const handleReset = useCallback(() => {
+    handleOptionChange({
+      size: 512,
+      level: 'H',
+      bgColor: theme.palette.mode === 'dark' ? '#1a1a1a' : '#FFFFFF',
+      fgColor: theme.palette.mode === 'dark' ? '#FFFFFF' : '#000000',
+      includeMargin: true,
+      cornerRadius: 0,
+      logoEnabled: false,
+      logoImage: null,
+      logoSize: 20,
+    });
+  }, [handleOptionChange, theme.palette.mode]);
+
   return (
     <ControlPanel
       initial={isMobile ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
@@ -295,9 +392,102 @@ const QRControls = memo(({ options, onChange, qrRef, qrData }) => {
       transition={{ duration: isMobile ? 0 : 0.3 }}
     >
       <Stack spacing={isMobile ? 3 : 4}>
-        <StyledHeading component="h2" variant="h2">
-          Customize QR Code
-        </StyledHeading>
+        <Stack direction="row" alignItems="center" justifyContent="space-between">
+          <StyledHeading component="h2" variant="h2">
+            Customize QR Code
+          </StyledHeading>
+          <Tooltip title="Reset all settings">
+            <IconButton onClick={handleReset} aria-label="Reset QR options">
+              <RestartAlt />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+
+        <Box>
+          <Typography
+            id="preset-picker-label"
+            variant="h3"
+            component="h3"
+            mb={2}
+            sx={{ fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 1 }}
+          >
+            <AutoAwesome fontSize="small" />
+            Presets
+          </Typography>
+          <Stack direction="row" flexWrap="wrap" gap={1}>
+            {presetStyles.map(preset => (
+              <Chip
+                key={preset.key}
+                label={preset.label}
+                clickable
+                color="primary"
+                variant={
+                  Object.entries(preset.values).every(([key, value]) => localOptions[key] === value)
+                    ? 'filled'
+                    : 'outlined'
+                }
+                onClick={() => applyPreset(preset)}
+              />
+            ))}
+          </Stack>
+        </Box>
+
+        <Box>
+          <Typography
+            id="style-settings-label"
+            variant="h3"
+            component="h3"
+            mb={2}
+            sx={{ fontSize: '1rem' }}
+          >
+            Style Settings
+          </Typography>
+          <Stack spacing={2}>
+            <FormControl fullWidth size="small">
+              <InputLabel id="error-level-label">Error Correction</InputLabel>
+              <Select
+                labelId="error-level-label"
+                value={localOptions.level}
+                label="Error Correction"
+                onChange={event => handleOptionChange({ level: event.target.value })}
+              >
+                <MenuItem value="L">Low (7%)</MenuItem>
+                <MenuItem value="M">Medium (15%)</MenuItem>
+                <MenuItem value="Q">Quartile (25%)</MenuItem>
+                <MenuItem value="H">High (30%)</MenuItem>
+              </Select>
+            </FormControl>
+
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={Boolean(localOptions.includeMargin)}
+                  onChange={event => handleOptionChange({ includeMargin: event.target.checked })}
+                  color="primary"
+                />
+              }
+              label="Include Margin (Quiet Zone)"
+            />
+
+            <Box>
+              <Typography id="corner-radius-label" gutterBottom>
+                <RoundedCorner sx={{ fontSize: 16, mr: 1, verticalAlign: 'text-bottom' }} />
+                Corner Radius: {localOptions.cornerRadius}px
+              </Typography>
+              <StyledSlider
+                value={localOptions.cornerRadius}
+                onChange={(_, value) => handleOptionChange({ cornerRadius: value })}
+                aria-labelledby="corner-radius-label"
+                min={0}
+                max={24}
+                step={1}
+                valueLabelDisplay="auto"
+              />
+            </Box>
+          </Stack>
+        </Box>
+
+        <Divider />
 
         <Box>
           <Typography
@@ -522,8 +712,8 @@ const QRControls = memo(({ options, onChange, qrRef, qrData }) => {
                   value={localOptions.logoSize}
                   onChange={(_, value) => handleOptionChange({ logoSize: value })}
                   aria-labelledby="logo-size-label"
-                  min={5}
-                  max={15}
+                  min={8}
+                  max={30}
                   step={1}
                   valueLabelDisplay="auto"
                   valueLabelFormat={value => `${value}%`}
