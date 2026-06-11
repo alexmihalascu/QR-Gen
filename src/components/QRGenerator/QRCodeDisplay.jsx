@@ -7,23 +7,23 @@ import { forwardRef, useEffect, useMemo, useState } from 'react';
 
 const Root = styled(motion.div)(({ theme }) => ({
   width: '100%',
-  borderRadius: 18,
-  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.35 : 0.8)}`,
+  borderRadius: 14,
+  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.3 : 0.7)}`,
   background:
     theme.palette.mode === 'dark'
-      ? `linear-gradient(160deg, ${alpha(theme.palette.background.paper, 0.84)} 0%, ${alpha('#0f172a', 0.9)} 100%)`
-      : `linear-gradient(160deg, ${alpha('#ffffff', 0.95)} 0%, ${alpha('#f8fafc', 0.98)} 100%)`,
-  padding: theme.spacing(2),
+      ? `linear-gradient(160deg, ${alpha(theme.palette.background.paper, 0.88)} 0%, ${alpha('#0f172a', 0.92)} 100%)`
+      : `linear-gradient(160deg, ${alpha('#ffffff', 0.97)} 0%, ${alpha('#f8fafc', 0.99)} 100%)`,
+  padding: theme.spacing(1.5),
 }));
 
 const Stage = styled(Box)(({ theme }) => ({
   width: '100%',
   aspectRatio: '1 / 1',
-  borderRadius: 14,
-  border: `1px dashed ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.45 : 0.8)}`,
+  borderRadius: 10,
+  border: `1px dashed ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.4 : 0.7)}`,
   display: 'grid',
   placeItems: 'center',
-  padding: theme.spacing(1.8),
+  padding: theme.spacing(1.2),
   position: 'relative',
   overflow: 'hidden',
   '& svg': {
@@ -83,12 +83,12 @@ const QRCodeDisplay = forwardRef(({ data, options = {}, title, subtitle }, ref) 
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <Stack spacing={1.3}>
+      <Stack spacing={0.8}>
         <Box>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.9rem' }}>
             {title || 'QR Code'}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.75rem' }}>
             {subtitle || 'Select a type and fill the form to generate.'}
           </Typography>
         </Box>

@@ -35,16 +35,18 @@ import {
 } from '@mui/material';
 import { motion } from 'framer-motion';
 import { Map, Marker } from 'pigeon-maps';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { debounce } from '../../utils/debounce';
 
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
+
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
 const getFormattedCountries = () => {
   return getCountries()
     .map(country => ({
       code: country,
-      label: new Intl.DisplayNames(['en'], { type: 'region' }).of(country),
+      label: regionNames.of(country),
       phone: getCountryCallingCode(country),
       flag: country
         .toUpperCase()
@@ -123,6 +125,10 @@ const LocationForm = ({ data, onChange }) => {
     data?.lat ? Number(data.lat) : 44.42716,
     data?.lng ? Number(data.lng) : 26.10249,
   ]);
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
   // Monitor online/offline status
   useEffect(() => {
@@ -293,7 +299,7 @@ const LocationForm = ({ data, onChange }) => {
     () =>
       debounce(async searchQuery => {
         if (searchQuery.length < 3) return;
-        if (isOffline) {
+        if (!navigator.onLine) {
           setError('Cannot search address: No internet connection');
           return;
         }
@@ -320,8 +326,8 @@ const LocationForm = ({ data, onChange }) => {
             const newLat = Number(lat);
             const newLng = Number(lon);
 
-            onChange({
-              ...data,
+            onChangeRef.current({
+              ...dataRef.current,
               lat: newLat.toFixed(6),
               lng: newLng.toFixed(6),
               address: display_name,
@@ -338,7 +344,7 @@ const LocationForm = ({ data, onChange }) => {
           setLoading(false);
         }
       }, 700),
-    [isOffline, onChange, data]
+    []
   );
 
   useEffect(() => {
@@ -531,6 +537,18 @@ const StyledSelect = styled(Select)(({ theme }) => ({
 const QRForm = ({ type, data, onChange }) => {
   const [showPassword, setShowPassword] = useState(false);
   const theme = useTheme();
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const handleVcardPhone = useCallback(phone => {
+    onChangeRef.current({ ...dataRef.current, phone });
+  }, []);
+
+  const handleSmsPhone = useCallback(phone => {
+    onChangeRef.current({ ...dataRef.current, phone });
+  }, []);
 
   useEffect(() => {
     if (type === 'wifi' && !data?.ssid) {
@@ -706,7 +724,7 @@ const QRForm = ({ type, data, onChange }) => {
             />
             <PhoneInput
               value={data.phone || ''}
-              onChange={phone => onChange({ ...data, phone })}
+              onChange={handleVcardPhone}
             />
             <StyledInput
               label="Address"
@@ -747,7 +765,7 @@ const QRForm = ({ type, data, onChange }) => {
           <Stack spacing={3}>
             <PhoneInput
               value={data?.phone || ''}
-              onChange={phone => onChange({ ...data, phone })}
+              onChange={handleSmsPhone}
             />
             <StyledInput
               label="Message"

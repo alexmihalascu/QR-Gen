@@ -1,0 +1,132 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - img [ref=e9]
+        - generic [ref=e11]:
+          - heading "QR Lab" [level=6] [ref=e12]
+          - text: CREATE. STYLE. SHARE.
+      - generic "Switch to dark mode" [ref=e14]:
+        - button "Switch to dark mode" [ref=e15] [cursor=pointer]:
+          - img [ref=e16]
+  - main [ref=e19]:
+    - generic [ref=e20]:
+      - generic [ref=e23]:
+        - text: QR LAB STUDIO
+        - heading "Rebuild how people scan your content." [level=1] [ref=e24]
+      - generic [ref=e25]:
+        - generic [ref=e27]:
+          - generic [ref=e28]:
+            - generic [ref=e29]:
+              - img [ref=e30]
+              - heading "Builder" [level=6] [ref=e32]
+            - generic [ref=e34]: URL
+          - generic [ref=e36]:
+            - button "URL" [ref=e37] [cursor=pointer]:
+              - img [ref=e38]
+              - text: URL
+            - button "Text" [ref=e40] [cursor=pointer]:
+              - img [ref=e41]
+              - text: Text
+            - button "Mail" [ref=e43] [cursor=pointer]:
+              - img [ref=e44]
+              - text: Mail
+            - button "Call" [ref=e46] [cursor=pointer]:
+              - img [ref=e47]
+              - text: Call
+            - button "SMS" [ref=e49] [cursor=pointer]:
+              - img [ref=e50]
+              - text: SMS
+            - button "Wi-Fi" [ref=e52] [cursor=pointer]:
+              - img [ref=e53]
+              - text: Wi-Fi
+            - button "Event" [ref=e55] [cursor=pointer]:
+              - img [ref=e56]
+              - text: Event
+            - button "Geo" [ref=e58] [cursor=pointer]:
+              - img [ref=e59]
+              - text: Geo
+            - button "Card" [ref=e61] [cursor=pointer]:
+              - img [ref=e62]
+              - text: Card
+          - button "Show tools" [ref=e64] [cursor=pointer]:
+            - text: Show tools
+            - img [ref=e66]
+          - generic [ref=e69]:
+            - generic [ref=e70]:
+              - generic [ref=e71]: Enter URL
+              - generic [ref=e72]:
+                - img [ref=e74]
+                - textbox "Enter URL" [ref=e76]
+                - group:
+                  - generic: Enter URL
+            - generic [ref=e77]:
+              - button "LinkedIn Profile" [ref=e78] [cursor=pointer]:
+                - img [ref=e79]
+              - button "Instagram Profile" [ref=e81] [cursor=pointer]:
+                - img [ref=e82]
+              - button "Facebook Profile" [ref=e84] [cursor=pointer]:
+                - img [ref=e85]
+              - button "GitHub Profile" [ref=e87] [cursor=pointer]:
+                - img [ref=e88]
+          - button "Styling" [ref=e91] [cursor=pointer]:
+            - img [ref=e93]
+            - text: Styling
+        - generic [ref=e97]:
+          - generic [ref=e98]:
+            - heading "Live Canvas" [level=6] [ref=e99]
+            - generic [ref=e100]:
+              - generic [ref=e102]: URL
+              - generic [ref=e104]: 512px
+          - generic [ref=e106]:
+            - generic [ref=e107]:
+              - img [ref=e108]
+              - generic [ref=e111]: 0/100
+            - generic [ref=e113]: 1.0:1
+            - generic [ref=e115]: 0ch
+          - generic [ref=e117]:
+            - generic [ref=e118]:
+              - heading "Website QR" [level=6] [ref=e119]
+              - paragraph [ref=e120]: Configure content from the Builder panel.
+            - generic [ref=e122]:
+              - img [ref=e123]
+              - generic [ref=e125]: Your QR preview appears here
+          - separator [ref=e126]
+          - generic [ref=e127]:
+            - paragraph [ref=e128]: Generate a QR code to enable download, copy and share options
+            - generic [ref=e130]:
+              - button "PNG" [disabled] [ref=e133]:
+                - img [ref=e134]
+                - text: PNG
+              - button "SVG" [disabled] [ref=e138]:
+                - img [ref=e139]
+                - text: SVG
+              - button "PDF" [disabled] [ref=e143]:
+                - img [ref=e144]
+                - text: PDF
+              - button "Copy" [disabled] [ref=e148]:
+                - generic [ref=e149]:
+                  - img [ref=e150]
+                  - img [ref=e152]
+                - text: Copy
+              - button "Share" [disabled] [ref=e156]:
+                - generic [ref=e157]:
+                  - img [ref=e158]
+                  - img [ref=e160]
+                - text: Share
+  - contentinfo [ref=e162]:
+    - generic [ref=e164]:
+      - generic [ref=e165]:
+        - paragraph [ref=e166]:
+          - text: QR Lab by
+          - link "MHLSQ SOFTWARE" [ref=e167] [cursor=pointer]:
+            - /url: https://mhlsq.ro
+        - text: Production-ready QR creation with styling, exports and sharing.
+      - generic [ref=e168]:
+        - link [ref=e169] [cursor=pointer]:
+          - /url: https://github.com/alexmihalascu
+          - img [ref=e170]
+        - link [ref=e172] [cursor=pointer]:
+          - /url: https://linkedin.com/in/alexandrumihalascu
+          - img [ref=e173]
+        - generic [ref=e175]: © 2026

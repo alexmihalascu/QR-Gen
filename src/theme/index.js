@@ -15,24 +15,24 @@ const baseTheme = {
     fontWeightBold: 700,
     h1: {
       fontWeight: 800,
-      fontSize: 'clamp(2.1rem, 8vw, 3rem)',
+      fontSize: 'clamp(1.6rem, 4vw, 2.2rem)',
       lineHeight: 1.2,
       letterSpacing: '-0.02em',
     },
     h2: {
       fontWeight: 700,
-      fontSize: 'clamp(1.8rem, 6vw, 2.3rem)',
+      fontSize: 'clamp(1.3rem, 3vw, 1.7rem)',
       lineHeight: 1.3,
-      letterSpacing: '-0.02em',
+      letterSpacing: '-0.015em',
     },
     h5: {
       fontWeight: 600,
-      fontSize: 'clamp(1.15rem, 4vw, 1.55rem)',
+      fontSize: 'clamp(1rem, 2.5vw, 1.2rem)',
       lineHeight: 1.4,
     },
     h6: {
       fontWeight: 600,
-      fontSize: 'clamp(1rem, 3vw, 1.25rem)',
+      fontSize: 'clamp(0.9rem, 2vw, 1.05rem)',
       lineHeight: 1.5,
     },
     subtitle1: {

@@ -39,15 +39,15 @@ import { debounce } from '../../utils/debounce';
 const ControlPanel = styled(motion.div)(({ theme }) => ({
   contain: 'content',
   contentVisibility: 'auto',
-  containIntrinsicSize: '0 500px',
+  containIntrinsicSize: '0 400px',
   background:
     theme.palette.mode === 'dark'
       ? `linear-gradient(165deg, ${alpha(theme.palette.background.paper, 0.78)} 0%, ${alpha('#0f172a', 0.85)} 100%)`
       : `linear-gradient(165deg, ${alpha('#ffffff', 0.9)} 0%, ${alpha('#f8fafc', 0.96)} 100%)`,
   border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.34 : 0.8)}`,
   backdropFilter: 'blur(12px)',
-  borderRadius: 18,
-  padding: theme.spacing(3),
+  borderRadius: 14,
+  padding: theme.spacing(2),
   boxShadow:
     theme.palette.mode === 'dark'
       ? '0 14px 36px rgba(2, 6, 23, 0.45)'
@@ -391,7 +391,7 @@ const QRControls = memo(({ options, onChange }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: isMobile ? 0 : 0.3 }}
     >
-      <Stack spacing={isMobile ? 3 : 4}>
+      <Stack spacing={isMobile ? 2 : 2.5}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <StyledHeading component="h2" variant="h2">
             Customize QR Code

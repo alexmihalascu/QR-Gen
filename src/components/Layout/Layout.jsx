@@ -77,28 +77,12 @@ const Layout = ({ children }) => {
         transition={{ duration: 0.4 }}
         sx={{
           flex: 1,
-          pt: { xs: 12, md: 14 },
-          pb: { xs: 4, md: 6 },
-          px: { xs: 1.5, sm: 2.5, md: 4 },
+          pt: { xs: 7.5, md: 8.5 },
+          pb: { xs: 2.5, md: 4 },
+          px: { xs: 0.75, sm: 1.5, md: 3 },
         }}
       >
-        <Box
-          sx={{
-            borderRadius: { xs: 3, md: 4 },
-            border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.28 : 0.56)}`,
-            background:
-              theme.palette.mode === 'dark'
-                ? `linear-gradient(150deg, ${alpha(theme.palette.background.paper, 0.92)} 0%, ${alpha('#0d1426', 0.92)} 100%)`
-                : `linear-gradient(150deg, ${alpha('#ffffff', 0.94)} 0%, ${alpha('#f8fafc', 0.96)} 100%)`,
-            boxShadow:
-              theme.palette.mode === 'dark'
-                ? `0 24px 60px ${alpha('#020617', 0.55)}`
-                : `0 24px 60px ${alpha('#0f172a', 0.12)}`,
-            overflow: 'hidden',
-          }}
-        >
-          {children}
-        </Box>
+        {children}
       </Container>
 
       <Footer />

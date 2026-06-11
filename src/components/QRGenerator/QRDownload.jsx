@@ -52,17 +52,17 @@ const DownloadButton = styled(motion.button)(({ theme, format, isMobile }) => {
         : `linear-gradient(140deg, ${color.main}, ${color.dark})`,
     border: `1px solid ${alpha(color.light, 0.45)}`,
     borderRadius: 14,
-    padding: theme.spacing(isMobile ? 0.95 : 1.5),
+    padding: theme.spacing(isMobile ? 0.7 : 1.1),
     color: '#fff',
     fontFamily: theme.typography.fontFamily,
-    fontSize: theme.typography.pxToRem(isMobile ? 12 : 14),
+    fontSize: theme.typography.pxToRem(isMobile ? 11 : 13),
     fontWeight: 700,
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
-    gap: theme.spacing(0.7),
+    gap: theme.spacing(0.5),
     width: '100%',
-    height: isMobile ? 44 : 48,
+    height: isMobile ? 36 : 40,
     maxWidth: '100%',
     justifyContent: 'center',
     whiteSpace: 'nowrap',
@@ -588,8 +588,9 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
     closeShareMenu();
     setLoadingType('copy-image');
 
+    let blob;
     try {
-      const blob = await getPngBlob();
+      blob = await getPngBlob();
 
       if (canCopyImageClipboard) {
         await navigator.clipboard.write([
@@ -639,10 +640,10 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
     } catch (err) {
       console.error('Copy image error:', err);
       try {
-        const blob = await getPngBlob();
+        const pngBlob = blob || await getPngBlob();
         const fileName = getFileName('png');
         const { saveAs } = await import('file-saver');
-        saveAs(blob, fileName);
+        saveAs(pngBlob, fileName);
         setMessage({
           type: 'info',
           text: 'Clipboard blocked image copy. PNG was downloaded instead.',
@@ -739,7 +740,7 @@ const QRDownload = ({ qrRef, qrData, options = {} }) => {
   ];
 
   return (
-    <Box sx={{ mt: 4, width: '100%' }}>
+    <Box sx={{ mt: 1.5, width: '100%' }}>
       {!qrData && (
         <Fade in={!qrData} timeout={800}>
           <Typography

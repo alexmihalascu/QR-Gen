@@ -29,14 +29,14 @@ const HeaderBar = styled(AppBar)(({ theme, scrolled }) => ({
 }));
 
 const BrandBadge = styled(Box)(({ theme }) => ({
-  width: 42,
-  height: 42,
-  borderRadius: 12,
+  width: 34,
+  height: 34,
+  borderRadius: 9,
   display: 'grid',
   placeItems: 'center',
   background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
   color: '#fff',
-  boxShadow: `0 8px 22px ${alpha(theme.palette.primary.main, 0.35)}`,
+  boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.3)}`,
 }));
 
 const Header = () => {
@@ -61,7 +61,7 @@ const Header = () => {
       transition={{ duration: 0.35 }}
     >
       <Container maxWidth="xl">
-        <Toolbar disableGutters sx={{ minHeight: { xs: 72, md: 78 }, justifyContent: 'space-between' }}>
+        <Toolbar disableGutters sx={{ minHeight: { xs: 54, md: 58 }, justifyContent: 'space-between' }}>
           <Stack direction="row" spacing={1.6} alignItems="center">
             <BrandBadge>
               <QrCode2 fontSize="small" />
@@ -69,11 +69,12 @@ const Header = () => {
 
             <Box>
               <Typography
-                variant={isMobile ? 'h6' : 'h5'}
+                variant="subtitle1"
                 sx={{
                   fontWeight: 800,
                   letterSpacing: '-0.02em',
                   lineHeight: 1.1,
+                  fontSize: isMobile ? '0.95rem' : '1rem',
                   color: theme.palette.mode === 'light' ? '#0f172a' : theme.palette.text.primary,
                 }}
               >

@@ -139,26 +139,27 @@ const cloneData = value => {
 const Root = styled(Box)(({ theme }) => ({
   width: '100%',
   minWidth: 0,
-  padding: theme.spacing(1.2),
+  padding: theme.spacing(0.75),
   [theme.breakpoints.up('md')]: {
-    padding: theme.spacing(2.5),
+    padding: theme.spacing(1.5),
   },
 }));
 
 const Hero = styled(motion.div)(({ theme }) => ({
-  borderBottom: `1px solid ${alpha(theme.palette.divider, 0.8)}`,
-  paddingBottom: theme.spacing(2.5),
-  marginBottom: theme.spacing(2.5),
+  borderBottom: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+  paddingBottom: theme.spacing(1),
+  marginBottom: theme.spacing(1),
 }));
 
 const MainGrid = styled(Box)(({ theme }) => ({
   width: '100%',
   minWidth: 0,
   display: 'grid',
-  gap: theme.spacing(2.2),
+  gap: theme.spacing(1.5),
   gridTemplateColumns: '1fr',
-  [theme.breakpoints.up('lg')]: {
-    gridTemplateColumns: 'minmax(0, 1.05fr) minmax(380px, 0.95fr)',
+  [theme.breakpoints.up('md')]: {
+    gridTemplateColumns: 'minmax(0, 1.1fr) minmax(300px, 0.9fr)',
+    alignItems: 'start',
   },
 }));
 
@@ -168,28 +169,28 @@ const Panel = styled(motion.div)(({ theme }) => ({
   overflow: 'hidden',
   contain: 'content',
   contentVisibility: 'auto',
-  containIntrinsicSize: '520px',
-  borderRadius: 20,
-  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.35 : 0.8)}`,
+  containIntrinsicSize: '400px',
+  borderRadius: 16,
+  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.3 : 0.7)}`,
   background:
     theme.palette.mode === 'dark'
-      ? `linear-gradient(155deg, ${alpha(theme.palette.background.paper, 0.84)} 0%, ${alpha('#0f172a', 0.88)} 100%)`
-      : `linear-gradient(155deg, ${alpha('#ffffff', 0.9)} 0%, ${alpha('#f8fafc', 0.95)} 100%)`,
+      ? `linear-gradient(155deg, ${alpha(theme.palette.background.paper, 0.88)} 0%, ${alpha('#0f172a', 0.9)} 100%)`
+      : `linear-gradient(155deg, ${alpha('#ffffff', 0.95)} 0%, ${alpha('#f8fafc', 0.97)} 100%)`,
   backdropFilter: 'blur(8px)',
   boxShadow:
     theme.palette.mode === 'dark'
-      ? `0 16px 44px ${alpha('#020617', 0.45)}`
-      : `0 16px 44px ${alpha('#0f172a', 0.1)}`,
-  padding: theme.spacing(2),
+      ? `0 8px 28px ${alpha('#020617', 0.35)}`
+      : `0 8px 28px ${alpha('#0f172a', 0.07)}`,
+  padding: theme.spacing(1.5),
   [theme.breakpoints.up('md')]: {
-    padding: theme.spacing(2.5),
+    padding: theme.spacing(2),
   },
 }));
 
 const StickyPanel = styled(Box)(({ theme }) => ({
   [theme.breakpoints.up('lg')]: {
     position: 'sticky',
-    top: 102,
+    top: 70,
     alignSelf: 'start',
   },
 }));
@@ -238,13 +239,13 @@ const HintSurface = styled(Box)(({ theme }) => ({
 
 const MobileSwitcher = styled(Box)(({ theme }) => ({
   position: 'sticky',
-  top: 76,
+  top: 60,
   zIndex: 20,
-  marginBottom: theme.spacing(1.2),
-  padding: theme.spacing(0.8),
-  borderRadius: 14,
-  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.35 : 0.8)}`,
-  background: alpha(theme.palette.background.paper, 0.84),
+  marginBottom: theme.spacing(1),
+  padding: theme.spacing(0.5),
+  borderRadius: 12,
+  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.3 : 0.7)}`,
+  background: alpha(theme.palette.background.paper, 0.9),
   backdropFilter: 'blur(8px)',
 }));
 
@@ -377,7 +378,7 @@ const QRGenerator = () => {
   );
 
   const [activeTab, setActiveTab] = useState('url');
-  const [qrData, setQRData] = useState('');
+  const [qrData, setQRData] = useState('https://mhlsq.ro');
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   const [mobileView, setMobileView] = useState('builder');
   const [controlsDrawerOpen, setControlsDrawerOpen] = useState(false);
@@ -499,7 +500,7 @@ const QRGenerator = () => {
 
   const loadFromHistory = item => {
     setActiveTab(item.type);
-    setQRData(item.data);
+    setQRData(cloneData(item.data));
   };
 
   const applyTemplate = useCallback(template => {
@@ -557,51 +558,35 @@ const QRGenerator = () => {
   return (
     <Root>
       <Hero initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-        <Stack spacing={1.6}>
-          <Box>
-            <Typography variant="overline" sx={{ letterSpacing: '0.14em', color: 'text.secondary' }}>
-              QR LAB STUDIO
+        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+          <Box sx={{ minWidth: 0 }}>
+            {!isMobile && (
+              <Typography variant="overline" sx={{ letterSpacing: '0.12em', color: 'text.secondary', fontSize: '0.65rem' }}>
+                QR LAB STUDIO
+              </Typography>
+            )}
+            <Typography
+              variant="h1"
+              sx={{
+                mt: isMobile ? 0 : 0.2,
+                fontSize: { xs: '1.15rem', sm: '1.4rem', md: '1.7rem' },
+                textWrap: 'balance',
+              }}
+            >
+              {isMobile ? 'QR Lab Studio' : 'Rebuild how people scan your content.'}
             </Typography>
-            <Typography variant="h1" sx={{ mt: 0.4, fontSize: { xs: '1.9rem', md: '2.5rem' } }}>
-              Rebuild how people scan your content.
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.8, maxWidth: 680 }}>
-              Configure payloads, style every detail, then export or share instantly. The entire
-              generator is optimized for mobile and desktop workflows.
-            </Typography>
+            {!isMobile && (
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4, maxWidth: 560, fontSize: '0.8rem' }}>
+                Configure payloads, style every detail, export or share instantly.
+              </Typography>
+            )}
           </Box>
         </Stack>
       </Hero>
 
-      {isMobile && (
-        <MobileSwitcher>
-          <Stack direction="row" spacing={1}>
-            <Button
-              fullWidth
-              size="small"
-              variant={mobileView === 'builder' ? 'contained' : 'outlined'}
-              startIcon={<Tune fontSize="small" />}
-              onClick={() => setMobileView('builder')}
-            >
-              Builder
-            </Button>
-            <Button
-              fullWidth
-              size="small"
-              variant={mobileView === 'preview' ? 'contained' : 'outlined'}
-              startIcon={<QrCode2 fontSize="small" />}
-              onClick={() => setMobileView('preview')}
-            >
-              Preview
-            </Button>
-          </Stack>
-        </MobileSwitcher>
-      )}
-
       <MainGrid>
-        {(!isMobile || mobileView === 'builder') && (
         <Panel initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-          <Stack spacing={2}>
+          <Stack spacing={1.5}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Stack direction="row" spacing={1} alignItems="center">
                 <QrCode2 fontSize="small" />
@@ -636,24 +621,27 @@ const QRGenerator = () => {
             )}
 
             {isMobile && (
-              <HintSurface>
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 0.8 }}>
+              <HintSurface sx={{ p: 0.8 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 0.6 }}>
                   {TABS.map(tab => (
                     <Button
                       key={tab.value}
                       size="small"
-                      variant={activeTab === tab.value ? 'contained' : 'outlined'}
+                      variant={activeTab === tab.value ? 'contained' : 'text'}
                       onClick={() => selectTab(tab.value)}
                       sx={{
                         minWidth: 0,
-                        minHeight: 44,
-                        px: 0.8,
-                        fontSize: '0.74rem',
-                        lineHeight: 1.1,
+                        minHeight: 36,
+                        px: 0.5,
+                        py: 0.5,
+                        fontSize: '0.7rem',
+                        lineHeight: 1.2,
                         whiteSpace: 'normal',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 0.3,
+                        gap: 0.2,
+                        borderRadius: 2,
+                        '& .MuiSvgIcon-root': { fontSize: '0.85rem' },
                       }}
                     >
                       {tab.icon}
@@ -758,35 +746,24 @@ const QRGenerator = () => {
             <QRForm type={activeTab} data={qrData} onChange={setQRData} />
 
             <Box>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-                <Button
-                  variant={isMobile ? 'contained' : showAdvancedOptions ? 'contained' : 'outlined'}
-                  startIcon={<Tune fontSize="small" />}
-                  onClick={() => {
-                    if (isMobile) {
-                      setControlsDrawerOpen(true);
-                    } else {
-                      setShowAdvancedOptions(prev => !prev);
-                    }
-                  }}
-                >
-                  {isMobile
-                    ? 'Open Styling Panel'
-                    : showAdvancedOptions
-                    ? 'Hide Advanced Styling'
-                    : 'Open Advanced Styling'}
-                </Button>
-                {isMobile && (
-                  <Button
-                    variant="contained"
-                    color="secondary"
-                    startIcon={<QrCode2 fontSize="small" />}
-                    onClick={() => setMobileView('preview')}
-                  >
-                    View Preview
-                  </Button>
-                )}
-              </Stack>
+              <Button
+                variant={showAdvancedOptions ? 'contained' : 'outlined'}
+                size={isMobile ? 'small' : 'medium'}
+                startIcon={<Tune fontSize="small" />}
+                onClick={() => {
+                  if (isMobile) {
+                    setControlsDrawerOpen(true);
+                  } else {
+                    setShowAdvancedOptions(prev => !prev);
+                  }
+                }}
+              >
+                {isMobile
+                  ? 'Styling'
+                  : showAdvancedOptions
+                  ? 'Hide Styling'
+                  : 'Advanced Styling'}
+              </Button>
 
               {!isMobile && (
                 <Collapse in={showAdvancedOptions} sx={{ mt: 1.5 }}>
@@ -796,45 +773,31 @@ const QRGenerator = () => {
             </Box>
           </Stack>
         </Panel>
-        )}
 
-        {(!isMobile || mobileView === 'preview') && (
         <StickyPanel>
           <Panel initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35 }}>
-            <Stack spacing={2}>
-              <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            <Stack spacing={1.5}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5}>
+                <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '0.95rem' }}>
                   Live Canvas
                 </Typography>
-                <Stack direction="row" spacing={0.8}>
+                <Stack direction="row" spacing={0.6}>
                   <Chip size="small" label={activeTab.toUpperCase()} variant="outlined" />
                   <Chip size="small" label={`${qrOptions.size}px`} variant="outlined" />
                 </Stack>
               </Stack>
-              <HintSurface>
-                <Stack
-                  direction={{ xs: 'column', sm: 'row' }}
-                  spacing={0.8}
-                  alignItems={{ xs: 'stretch', sm: 'center' }}
-                  sx={{
-                    '& .MuiChip-root': {
-                      width: { xs: '100%', sm: 'auto' },
-                      justifyContent: { xs: 'space-between', sm: 'center' },
-                    },
-                  }}
-                >
+
+              <HintSurface sx={{ py: 0.8 }}>
+                <Stack direction="row" spacing={0.6} alignItems="center" flexWrap="wrap" gap={0.5}>
                   <Chip
                     size="small"
                     color={scanInsights.score >= 80 ? 'success' : scanInsights.score >= 60 ? 'info' : 'warning'}
                     icon={scanInsights.score >= 80 ? <CheckCircle /> : <WarningAmber />}
-                    label={`Scan ${scanInsights.score}/100`}
+                    label={`${scanInsights.score}/100`}
                   />
-                  <Chip size="small" variant="outlined" label={`Contrast ${scanInsights.contrastRatio.toFixed(1)}:1`} />
-                  <Chip size="small" variant="outlined" label={`${scanInsights.length} chars`} />
+                  <Chip size="small" variant="outlined" label={`${scanInsights.contrastRatio.toFixed(1)}:1`} />
+                  <Chip size="small" variant="outlined" label={`${scanInsights.length}ch`} />
                 </Stack>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.7 }}>
-                  {scanInsights.tips[0]}
-                </Typography>
               </HintSurface>
 
               <QRCodeDisplay
@@ -847,20 +810,9 @@ const QRGenerator = () => {
 
               <Divider />
               <QRDownload qrRef={qrRef} qrData={formattedQRData} options={qrOptions} />
-
-              {isMobile && (
-                <Button
-                  variant="outlined"
-                  startIcon={<Tune fontSize="small" />}
-                  onClick={() => setMobileView('builder')}
-                >
-                  Back To Builder
-                </Button>
-              )}
             </Stack>
           </Panel>
         </StickyPanel>
-        )}
       </MainGrid>
 
       <Drawer
