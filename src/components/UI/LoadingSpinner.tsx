@@ -3,40 +3,31 @@ import { keyframes } from '@mui/system';
 import React from 'react';
 
 const pulse = keyframes`
-  0% {
-    opacity: 0.6;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0.6;
-    transform: scale(0.98);
-  }
+  0% { opacity: 0.6; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.6; transform: scale(0.98); }
 `;
 
 const rotateAnimation = keyframes`
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 `;
 
-const LoadingSpinner = ({ message = 'Loading...', size = 'medium' }) => {
+interface LoadingSpinnerProps {
+  message?: string;
+  size?: 'small' | 'medium' | 'large';
+}
+
+const LoadingSpinner = ({ message = 'Loading...', size = 'medium' }: LoadingSpinnerProps): JSX.Element => {
   const theme = useTheme();
 
-  // Define sizes based on the prop
-  const spinnerSizes = {
+  const spinnerSizes: Record<'small' | 'medium' | 'large', { spinner: number; container: number }> = {
     small: { spinner: 32, container: 120 },
     medium: { spinner: 48, container: 180 },
     large: { spinner: 64, container: 240 },
   };
 
-  const currentSize = spinnerSizes[size] || spinnerSizes.medium;
+  const currentSize = spinnerSizes[size];
 
   return (
     <Box
@@ -51,14 +42,8 @@ const LoadingSpinner = ({ message = 'Loading...', size = 'medium' }) => {
         animation: `${pulse} 2s infinite ease-in-out`,
         background:
           theme.palette.mode === 'dark'
-            ? `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.4)}, ${alpha(
-                theme.palette.background.paper,
-                0.1
-              )})`
-            : `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.8)}, ${alpha(
-                '#f5f5fa',
-                0.6
-              )})`,
+            ? `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.4)}, ${alpha(theme.palette.background.paper, 0.1)})`
+            : `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.8)}, ${alpha('#f5f5fa', 0.6)})`,
         backdropFilter: 'blur(10px)',
         boxShadow:
           theme.palette.mode === 'dark'
@@ -77,7 +62,6 @@ const LoadingSpinner = ({ message = 'Loading...', size = 'medium' }) => {
           mb: 2,
         }}
       >
-        {/* Outer decorative rings */}
         <Box
           sx={{
             position: 'absolute',
@@ -98,8 +82,6 @@ const LoadingSpinner = ({ message = 'Loading...', size = 'medium' }) => {
             animation: `${rotateAnimation} 5s linear infinite reverse`,
           }}
         />
-
-        {/* Actual spinner */}
         <CircularProgress
           size={currentSize.spinner}
           thickness={4}

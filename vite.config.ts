@@ -11,11 +11,11 @@ export default defineConfig({
       }
     }),
     compression({
-      algorithm: 'brotlicompress',
+      algorithm: 'brotliCompress',
       ext: '.br',
       threshold: 2048,
       filter: /\.(js|css|html|json)$/i,
-      deleteOriginalAssets: false
+      deleteOriginFile: false
     }),
     VitePWA({
       strategies: 'injectManifest',
@@ -27,7 +27,7 @@ export default defineConfig({
         enabled: true,
         type: 'module'
       },
-      manifest: false, // Use the manifest.json from public directory
+      manifest: false,
       injectManifest: {
         injectionPoint: 'self.__WB_MANIFEST',
         rollupFormat: 'iife',
@@ -67,14 +67,14 @@ export default defineConfig({
       }
     },
     cssCodeSplit: true,
-    assetsInlineLimit: 4096, // 4KB
+    assetsInlineLimit: 4096,
     chunkSizeWarningLimit: 2000,
     emptyOutDir: true,
     sourcemap: false
   },
 
   optimizeDeps: {
-    entries: ['./src/**/*.{js,jsx}'],
+    entries: ['./src/**/*.{js,jsx,ts,tsx}'],
     include: [
       'react',
       'react-dom',

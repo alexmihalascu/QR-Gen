@@ -15,7 +15,13 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import ThemeToggle from '../UI/ThemeToggle';
 
-const HeaderBar = styled(AppBar)(({ theme, scrolled }) => ({
+interface HeaderBarProps {
+  scrolled?: number;
+}
+
+const HeaderBar = styled(AppBar, {
+  shouldForwardProp: (prop) => prop !== 'scrolled',
+})<HeaderBarProps>(({ theme, scrolled }) => ({
   background:
     theme.palette.mode === 'dark'
       ? `linear-gradient(180deg, ${alpha(theme.palette.background.paper, scrolled ? 0.92 : 0.55)} 0%, ${alpha(theme.palette.background.default, 0.4)} 100%)`
@@ -39,26 +45,23 @@ const BrandBadge = styled(Box)(({ theme }) => ({
   boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.3)}`,
 }));
 
-const Header = () => {
+const Header = (): JSX.Element => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = (): void => setScrolled(window.scrollY > 8);
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
+    <motion.div initial={{ y: -18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35 }} style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1100 }}>
     <HeaderBar
-      position="fixed"
+      position="static"
       scrolled={scrolled ? 1 : 0}
       elevation={0}
-      component={motion.header}
-      initial={{ y: -18, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.35 }}
     >
       <Container maxWidth="xl">
         <Toolbar disableGutters sx={{ minHeight: { xs: 54, md: 58 }, justifyContent: 'space-between' }}>
@@ -92,6 +95,7 @@ const Header = () => {
         </Toolbar>
       </Container>
     </HeaderBar>
+    </motion.div>
   );
 };
 

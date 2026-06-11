@@ -2,6 +2,7 @@ import { GitHub, LinkedIn } from '@mui/icons-material';
 import { alpha, Box, Container, IconButton, Link, Stack, Typography, useTheme } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { motion } from 'framer-motion';
+import type React from 'react';
 
 const FooterRoot = styled(Box)(({ theme }) => ({
   borderTop: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.25 : 0.7)}`,
@@ -12,7 +13,7 @@ const FooterRoot = styled(Box)(({ theme }) => ({
   backdropFilter: 'blur(8px)',
 }));
 
-const Social = styled(IconButton)(({ theme }) => ({
+const Social = styled(IconButton)<{ component?: React.ElementType; href?: string; target?: string; rel?: string }>(({ theme }) => ({
   width: 38,
   height: 38,
   borderRadius: 10,
@@ -26,11 +27,12 @@ const Social = styled(IconButton)(({ theme }) => ({
   },
 }));
 
-const Footer = () => {
+const Footer = (): JSX.Element => {
   const theme = useTheme();
 
   return (
-    <FooterRoot component={motion.footer} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.footer initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <FooterRoot>
       <Container maxWidth="xl" sx={{ py: { xs: 2.5, md: 3 } }}>
         <Stack
           direction={{ xs: 'column', md: 'row' }}
@@ -51,10 +53,10 @@ const Footer = () => {
           </Box>
 
           <Stack direction="row" spacing={1} alignItems="center">
-            <Social href="https://github.com/alexmihalascu" target="_blank" rel="noopener noreferrer">
+            <Social component="a" href="https://github.com/alexmihalascu" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
               <GitHub fontSize="small" />
             </Social>
-            <Social href="https://linkedin.com/in/alexandrumihalascu" target="_blank" rel="noopener noreferrer">
+            <Social component="a" href="https://linkedin.com/in/alexandrumihalascu" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
               <LinkedIn fontSize="small" />
             </Social>
             <Typography
@@ -68,6 +70,7 @@ const Footer = () => {
         </Stack>
       </Container>
     </FooterRoot>
+    </motion.footer>
   );
 };
 

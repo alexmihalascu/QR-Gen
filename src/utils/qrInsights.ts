@@ -1,6 +1,15 @@
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+import type { QROptions, ScanInsights } from '../types/qr';
 
-const hexToRgb = hex => {
+interface RGB {
+  r: number;
+  g: number;
+  b: number;
+}
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+const hexToRgb = (hex: string): RGB | null => {
   if (!hex || hex === 'transparent') return null;
   const normalized = hex.replace('#', '');
   const fullHex =
@@ -21,8 +30,8 @@ const hexToRgb = hex => {
   };
 };
 
-const relativeLuminance = ({ r, g, b }) => {
-  const convert = channel => {
+const relativeLuminance = ({ r, g, b }: RGB): number => {
+  const convert = (channel: number): number => {
     const normalized = channel / 255;
     return normalized <= 0.03928
       ? normalized / 12.92
@@ -35,7 +44,11 @@ const relativeLuminance = ({ r, g, b }) => {
   return 0.2126 * R + 0.7152 * G + 0.0722 * B;
 };
 
-export const getContrastRatio = (fgColor, bgColor, fallbackBgColor = '#ffffff') => {
+export const getContrastRatio = (
+  fgColor: string,
+  bgColor: string,
+  fallbackBgColor = '#ffffff'
+): number => {
   const fg = hexToRgb(fgColor);
   const bg = hexToRgb(bgColor === 'transparent' ? fallbackBgColor : bgColor);
   if (!fg || !bg) return 1;
@@ -47,7 +60,11 @@ export const getContrastRatio = (fgColor, bgColor, fallbackBgColor = '#ffffff') 
   return (lighter + 0.05) / (darker + 0.05);
 };
 
-export const getQRScanInsights = (payload, options = {}, themeMode = 'light') => {
+export const getQRScanInsights = (
+  payload: string,
+  options: Partial<QROptions> = {},
+  themeMode: 'light' | 'dark' = 'light'
+): ScanInsights => {
   if (!payload) {
     return {
       score: 0,
@@ -61,27 +78,27 @@ export const getQRScanInsights = (payload, options = {}, themeMode = 'light') =>
 
   const length = payload.length;
   const fallbackBg = themeMode === 'dark' ? '#090f1e' : '#ffffff';
-  const contrastRatio = getContrastRatio(options.fgColor, options.bgColor, fallbackBg);
-  const eccScore = { L: 8, M: 12, Q: 16, H: 20 }[options.level || 'H'] || 12;
+  const contrastRatio = getContrastRatio(options.fgColor ?? '#000000', options.bgColor ?? '#ffffff', fallbackBg);
+  const eccScore = ({ L: 8, M: 12, Q: 16, H: 20 } as Record<string, number>)[options.level ?? 'H'] ?? 12;
   const lengthScore = clamp(40 - length / 14, 6, 40);
   const contrastScore = clamp((contrastRatio / 7) * 40, 6, 40);
   const logoPenalty =
-    options.logoEnabled && options.logoImage ? clamp((options.logoSize - 18) * 1.2, 0, 14) : 0;
+    options.logoEnabled && options.logoImage ? clamp(((options.logoSize ?? 20) - 18) * 1.2, 0, 14) : 0;
 
   const rawScore = lengthScore + contrastScore + eccScore - logoPenalty;
   const score = Math.round(clamp(rawScore, 5, 100));
 
-  const tips = [];
+  const tips: string[] = [];
   if (contrastRatio < 4.5) {
     tips.push('Increase contrast between foreground and background for faster scans.');
   }
   if (length > 260) {
     tips.push('Data payload is long; consider shortening URL/text for denser QR reliability.');
   }
-  if ((options.level || 'H') === 'L') {
+  if ((options.level ?? 'H') === 'L') {
     tips.push('Low ECC selected. Use Q or H for better resilience.');
   }
-  if (options.logoEnabled && options.logoImage && options.logoSize > 24) {
+  if (options.logoEnabled && options.logoImage && (options.logoSize ?? 20) > 24) {
     tips.push('Logo is large. Keep it below 24% for better camera detection.');
   }
   if (!tips.length) {

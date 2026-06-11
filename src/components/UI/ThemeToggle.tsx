@@ -4,31 +4,17 @@ import { keyframes } from '@mui/system';
 import React from 'react';
 import { useThemeContext } from '../../contexts/ThemeContext';
 
-// Animation for light mode icon
 const sunriseAnimation = keyframes`
-  0% {
-    transform: scale(0.8) rotate(-10deg);
-    opacity: 0.5;
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
+  0% { transform: scale(0.8) rotate(-10deg); opacity: 0.5; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
 `;
 
-// Animation for dark mode icon
 const moonriseAnimation = keyframes`
-  0% {
-    transform: scale(0.8) translateY(3px);
-    opacity: 0.5;
-  }
-  100% {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
+  0% { transform: scale(0.8) translateY(3px); opacity: 0.5; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
 `;
 
-const ThemeToggle = () => {
+const ThemeToggle = (): JSX.Element => {
   const { mode, toggleTheme, theme } = useThemeContext();
 
   return (
@@ -47,14 +33,8 @@ const ThemeToggle = () => {
           padding: '4px',
           background:
             theme.palette.mode === 'dark'
-              ? `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.4)}, ${alpha(
-                  theme.palette.background.paper,
-                  0.1
-                )})`
-              : `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.8)}, ${alpha(
-                  '#f5f5fa',
-                  0.6
-                )})`,
+              ? `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.4)}, ${alpha(theme.palette.background.paper, 0.1)})`
+              : `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.8)}, ${alpha('#f5f5fa', 0.6)})`,
           backdropFilter: 'blur(10px)',
           boxShadow:
             theme.palette.mode === 'dark'
@@ -66,7 +46,7 @@ const ThemeToggle = () => {
           onClick={toggleTheme}
           aria-label={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
           sx={{
-            color: mode === 'dark' ? theme.palette.primary.light : '#FDB813', // Sun color
+            color: mode === 'dark' ? theme.palette.primary.light : '#FDB813',
             transition: 'all 0.3s ease',
             '&:hover': {
               transform: 'scale(1.1)',

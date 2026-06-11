@@ -1,4 +1,4 @@
-import styled from '@emotion/styled';
+import { styled } from '@mui/material/styles';
 import {
   AutoAwesome,
   CloudUpload,
@@ -23,6 +23,7 @@ import {
   MenuItem,
   Popover,
   Select,
+  SelectChangeEvent,
   Slider,
   Stack,
   Switch,
@@ -33,8 +34,10 @@ import {
 } from '@mui/material';
 import { motion } from 'framer-motion';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type React from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { debounce } from '../../utils/debounce';
+import type { QROptions } from '../../types/qr';
 
 const ControlPanel = styled(motion.div)(({ theme }) => ({
   contain: 'content',
@@ -53,14 +56,11 @@ const ControlPanel = styled(motion.div)(({ theme }) => ({
       ? '0 14px 36px rgba(2, 6, 23, 0.45)'
       : '0 14px 36px rgba(15, 23, 42, 0.08)',
   '@supports not (backdrop-filter: blur(12px))': {
-    background:
-      theme.palette.mode === 'dark'
-        ? theme.palette.background.paper
-        : theme.palette.background.paper,
+    background: theme.palette.mode === 'dark' ? theme.palette.background.paper : theme.palette.background.paper,
   },
 }));
 
-const StyledHeading = styled(Typography)(({ theme }) => ({
+const StyledHeading = styled(Typography)<{ component?: React.ElementType }>(({ theme }) => ({
   fontWeight: 800,
   fontSize: '1.45rem',
   color: theme.palette.primary.main,
@@ -72,11 +72,6 @@ const StyledHeading = styled(Typography)(({ theme }) => ({
     backgroundClip: 'text',
     WebkitBackgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
-    '@media (prefers-reduced-motion: no-preference)': {
-      transition: theme.transitions.create(['background-image', 'color'], {
-        duration: theme.transitions.duration.standard,
-      }),
-    },
   },
   '@media (max-width: 600px)': {
     background: 'none',
@@ -87,12 +82,18 @@ const StyledHeading = styled(Typography)(({ theme }) => ({
   contain: 'paint',
 }));
 
-const ColorButton = styled(IconButton)(({ theme, color }) => ({
+interface ColorButtonProps {
+  colorValue?: string;
+}
+
+const ColorButton = styled(IconButton, {
+  shouldForwardProp: (prop) => prop !== 'colorValue',
+})<ColorButtonProps>(({ theme, colorValue }) => ({
   width: 42,
   height: 42,
   border: `2px solid ${theme.palette.background.paper}`,
   boxShadow: theme.shadows[2],
-  background: color,
+  background: colorValue,
   transition: theme.transitions.create(['transform', 'box-shadow'], {
     duration: theme.transitions.duration.short,
   }),
@@ -118,25 +119,16 @@ const StyledSlider = styled(Slider)(({ theme }) => ({
   '& .MuiSlider-thumb': {
     height: 24,
     width: 24,
-    backgroundColor:
-      theme.palette.mode === 'dark' ? theme.palette.grey[800] : theme.palette.common.white,
+    backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[800] : theme.palette.common.white,
     border: `2px solid ${theme.palette.primary.main}`,
-    '&:before': {
-      display: 'none',
-    },
-    '@media (max-width: 600px)': {
-      height: 20,
-      width: 20,
-    },
+    '&:before': { display: 'none' },
+    '@media (max-width: 600px)': { height: 20, width: 20 },
   },
   '& .MuiSlider-rail': {
     opacity: 0.32,
-    backgroundColor:
-      theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[300],
+    backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[300],
   },
-  '@media (max-width: 600px)': {
-    height: 6,
-  },
+  '@media (max-width: 600px)': { height: 6 },
 }));
 
 const StyledPopover = styled(Popover)(({ theme }) => ({
@@ -146,13 +138,8 @@ const StyledPopover = styled(Popover)(({ theme }) => ({
     backdropFilter: 'blur(12px)',
     backgroundColor: alpha(theme.palette.background.paper, 0.95),
     boxShadow: theme.shadows[8],
-    '@media (max-width: 600px)': {
-      width: 260,
-      padding: theme.spacing(2),
-    },
-    '@supports not (backdrop-filter: blur(12px))': {
-      backgroundColor: theme.palette.background.paper,
-    },
+    '@media (max-width: 600px)': { width: 260, padding: theme.spacing(2) },
+    '@supports not (backdrop-filter: blur(12px))': { backgroundColor: theme.palette.background.paper },
   },
 }));
 
@@ -179,14 +166,8 @@ const LogoPreview = styled(Box)(({ theme }) => ({
   overflow: 'hidden',
   backgroundColor: alpha(theme.palette.background.default, 0.5),
   position: 'relative',
-  '& img': {
-    maxWidth: '100%',
-    maxHeight: '100%',
-    objectFit: 'contain',
-  },
-  '&:hover .logo-actions': {
-    opacity: 1,
-  },
+  '& img': { maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' },
+  '&:hover .logo-actions': { opacity: 1 },
 }));
 
 const LogoActions = styled(Box)(({ theme }) => ({
@@ -200,12 +181,10 @@ const LogoActions = styled(Box)(({ theme }) => ({
   justifyContent: 'flex-end',
   padding: theme.spacing(0.5),
   opacity: 0,
-  transition: theme.transitions.create('opacity', {
-    duration: theme.transitions.duration.short,
-  }),
+  transition: theme.transitions.create('opacity', { duration: theme.transitions.duration.short }),
 }));
 
-const luminance = hex => {
+const luminance = (hex: string): number => {
   if (hex === 'transparent') return 0;
   try {
     const rgb = parseInt(hex.slice(1), 16);
@@ -218,86 +197,45 @@ const luminance = hex => {
   }
 };
 
-const QRControls = memo(({ options, onChange }) => {
-  const [colorAnchor, setColorAnchor] = useState(null);
-  const [activeColor, setActiveColor] = useState(null);
-  const [localOptions, setLocalOptions] = useState({
+interface PresetStyle {
+  key: string;
+  label: string;
+  values: Partial<QROptions>;
+}
+
+interface QRControlsProps {
+  options: QROptions;
+  onChange: (opts: QROptions | ((prev: QROptions) => QROptions)) => void;
+}
+
+const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element => {
+  const [colorAnchor, setColorAnchor] = useState<HTMLElement | null>(null);
+  const [activeColor, setActiveColor] = useState<'fg' | 'bg' | null>(null);
+  const [localOptions, setLocalOptions] = useState<QROptions>({
     ...options,
     logoSize: options.logoSize || 20,
     logoEnabled: options.logoEnabled || false,
     logoImage: options.logoImage || null,
   });
-  const fileInputRef = useRef(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const presetStyles = useMemo(
+
+  const presetStyles: PresetStyle[] = useMemo(
     () => [
-      {
-        key: 'clean',
-        label: 'Clean',
-        values: {
-          fgColor: '#111827',
-          bgColor: '#FFFFFF',
-          includeMargin: true,
-          cornerRadius: 0,
-          level: 'H',
-        },
-      },
-      {
-        key: 'night',
-        label: 'Night',
-        values: {
-          fgColor: '#E2E8F0',
-          bgColor: '#0F172A',
-          includeMargin: true,
-          cornerRadius: 8,
-          level: 'H',
-        },
-      },
-      {
-        key: 'ocean',
-        label: 'Ocean',
-        values: {
-          fgColor: '#0F766E',
-          bgColor: '#F0FDFA',
-          includeMargin: true,
-          cornerRadius: 12,
-          level: 'Q',
-        },
-      },
-      {
-        key: 'poster',
-        label: 'Poster',
-        values: {
-          fgColor: '#7C2D12',
-          bgColor: '#FFFBEB',
-          includeMargin: false,
-          cornerRadius: 16,
-          level: 'M',
-        },
-      },
-      {
-        key: 'transparent',
-        label: 'Transparent',
-        values: {
-          fgColor: '#111827',
-          bgColor: 'transparent',
-          includeMargin: true,
-          cornerRadius: 0,
-          level: 'H',
-        },
-      },
+      { key: 'clean', label: 'Clean', values: { fgColor: '#111827', bgColor: '#FFFFFF', includeMargin: true, cornerRadius: 0, level: 'H' } },
+      { key: 'night', label: 'Night', values: { fgColor: '#E2E8F0', bgColor: '#0F172A', includeMargin: true, cornerRadius: 8, level: 'H' } },
+      { key: 'ocean', label: 'Ocean', values: { fgColor: '#0F766E', bgColor: '#F0FDFA', includeMargin: true, cornerRadius: 12, level: 'Q' } },
+      { key: 'poster', label: 'Poster', values: { fgColor: '#7C2D12', bgColor: '#FFFBEB', includeMargin: false, cornerRadius: 16, level: 'M' } },
+      { key: 'transparent', label: 'Transparent', values: { fgColor: '#111827', bgColor: 'transparent', includeMargin: true, cornerRadius: 0, level: 'H' } },
     ],
     []
   );
 
-  const debouncedOnChange = useMemo(() => debounce(onChange, 100), [onChange]);
+  const debouncedOnChange = useMemo(() => debounce(onChange as (...args: unknown[]) => unknown, 100), [onChange]);
 
   useEffect(() => {
-    setLocalOptions(prevOptions => ({
-      ...prevOptions,
-      ...options,
-    }));
+    setLocalOptions(prevOptions => ({ ...prevOptions, ...options }));
   }, [options]);
 
   useEffect(() => {
@@ -305,7 +243,7 @@ const QRControls = memo(({ options, onChange }) => {
   }, [debouncedOnChange]);
 
   const handleOptionChange = useCallback(
-    newOptions => {
+    (newOptions: Partial<QROptions>): void => {
       const updatedOptions = { ...localOptions, ...newOptions };
       setLocalOptions(updatedOptions);
       debouncedOnChange(updatedOptions);
@@ -313,13 +251,13 @@ const QRControls = memo(({ options, onChange }) => {
     [localOptions, debouncedOnChange]
   );
 
-  const handleColorClick = useCallback((event, type) => {
+  const handleColorClick = useCallback((event: React.MouseEvent<HTMLElement>, type: 'fg' | 'bg'): void => {
     setColorAnchor(event.currentTarget);
     setActiveColor(type);
   }, []);
 
   const handleZoom = useCallback(
-    direction => {
+    (direction: 'in' | 'out'): void => {
       const newSize =
         direction === 'in'
           ? Math.min(localOptions.size + 32, 1024)
@@ -330,19 +268,18 @@ const QRControls = memo(({ options, onChange }) => {
   );
 
   const handleFileChange = useCallback(
-    event => {
-      const file = event.target.files[0];
+    (event: React.ChangeEvent<HTMLInputElement>): void => {
+      const file = event.target.files?.[0];
       if (file && file.type.startsWith('image/')) {
         const reader = new FileReader();
-        reader.onload = e => {
+        reader.onload = (e: ProgressEvent<FileReader>): void => {
           handleOptionChange({
-            logoImage: e.target.result,
+            logoImage: e.target?.result as string,
             logoEnabled: true,
           });
         };
         reader.readAsDataURL(file);
       }
-      // Reset the input value to allow uploading the same file again
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -350,28 +287,25 @@ const QRControls = memo(({ options, onChange }) => {
     [handleOptionChange]
   );
 
-  const handleRemoveLogo = useCallback(() => {
-    handleOptionChange({
-      logoImage: null,
-      logoEnabled: false,
-    });
+  const handleRemoveLogo = useCallback((): void => {
+    handleOptionChange({ logoImage: null, logoEnabled: false });
   }, [handleOptionChange]);
 
   const handleLogoToggle = useCallback(
-    event => {
+    (event: React.ChangeEvent<HTMLInputElement>): void => {
       handleOptionChange({ logoEnabled: event.target.checked });
     },
     [handleOptionChange]
   );
 
   const applyPreset = useCallback(
-    preset => {
+    (preset: PresetStyle): void => {
       handleOptionChange(preset.values);
     },
     [handleOptionChange]
   );
 
-  const handleReset = useCallback(() => {
+  const handleReset = useCallback((): void => {
     handleOptionChange({
       size: 512,
       level: 'H',
@@ -404,13 +338,7 @@ const QRControls = memo(({ options, onChange }) => {
         </Stack>
 
         <Box>
-          <Typography
-            id="preset-picker-label"
-            variant="h3"
-            component="h3"
-            mb={2}
-            sx={{ fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 1 }}
-          >
+          <Typography id="preset-picker-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 1 }}>
             <AutoAwesome fontSize="small" />
             Presets
           </Typography>
@@ -422,7 +350,7 @@ const QRControls = memo(({ options, onChange }) => {
                 clickable
                 color="primary"
                 variant={
-                  Object.entries(preset.values).every(([key, value]) => localOptions[key] === value)
+                  Object.entries(preset.values).every(([key, value]) => localOptions[key as keyof QROptions] === value)
                     ? 'filled'
                     : 'outlined'
                 }
@@ -433,13 +361,7 @@ const QRControls = memo(({ options, onChange }) => {
         </Box>
 
         <Box>
-          <Typography
-            id="style-settings-label"
-            variant="h3"
-            component="h3"
-            mb={2}
-            sx={{ fontSize: '1rem' }}
-          >
+          <Typography id="style-settings-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem' }}>
             Style Settings
           </Typography>
           <Stack spacing={2}>
@@ -449,7 +371,7 @@ const QRControls = memo(({ options, onChange }) => {
                 labelId="error-level-label"
                 value={localOptions.level}
                 label="Error Correction"
-                onChange={event => handleOptionChange({ level: event.target.value })}
+                onChange={(event: SelectChangeEvent) => handleOptionChange({ level: event.target.value as QROptions['level'] })}
               >
                 <MenuItem value="L">Low (7%)</MenuItem>
                 <MenuItem value="M">Medium (15%)</MenuItem>
@@ -476,7 +398,7 @@ const QRControls = memo(({ options, onChange }) => {
               </Typography>
               <StyledSlider
                 value={localOptions.cornerRadius}
-                onChange={(_, value) => handleOptionChange({ cornerRadius: value })}
+                onChange={(_, value) => handleOptionChange({ cornerRadius: value as number })}
                 aria-labelledby="corner-radius-label"
                 min={0}
                 max={24}
@@ -490,13 +412,7 @@ const QRControls = memo(({ options, onChange }) => {
         <Divider />
 
         <Box>
-          <Typography
-            id="size-slider-label"
-            variant="h3"
-            component="h3"
-            mb={2}
-            sx={{ fontSize: '1rem' }}
-          >
+          <Typography id="size-slider-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem' }}>
             Size: {localOptions.size}px
           </Typography>
           <Stack direction="row" spacing={2} alignItems="center">
@@ -519,7 +435,7 @@ const QRControls = memo(({ options, onChange }) => {
               min={128}
               max={1024}
               step={32}
-              onChange={(_, value) => handleOptionChange({ size: value })}
+              onChange={(_, value) => handleOptionChange({ size: value as number })}
               valueLabelDisplay="auto"
               valueLabelFormat={value => `${value}px`}
               marks={
@@ -548,29 +464,21 @@ const QRControls = memo(({ options, onChange }) => {
         </Box>
 
         <Box>
-          <Typography
-            id="color-picker-label"
-            variant="h3"
-            component="h3"
-            mb={2}
-            sx={{ fontSize: '1rem' }}
-          >
+          <Typography id="color-picker-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem' }}>
             Colors
           </Typography>
           <Stack direction="row" spacing={2}>
             <Tooltip title="Change QR code color">
               <span>
                 <ColorButton
-                  color={localOptions.fgColor}
+                  colorValue={localOptions.fgColor}
                   onClick={e => handleColorClick(e, 'fg')}
                   aria-label="Change QR code color"
                   aria-describedby="color-picker-label"
                 >
                   <Palette
                     fontSize={isMobile ? 'small' : 'medium'}
-                    sx={{
-                      color: luminance(localOptions.fgColor) > 0.5 ? '#000' : '#fff',
-                    }}
+                    sx={{ color: luminance(localOptions.fgColor) > 0.5 ? '#000' : '#fff' }}
                   />
                 </ColorButton>
               </span>
@@ -579,7 +487,7 @@ const QRControls = memo(({ options, onChange }) => {
               <Tooltip title="Change background color">
                 <span>
                   <ColorButton
-                    color={localOptions.bgColor}
+                    colorValue={localOptions.bgColor}
                     onClick={e => handleColorClick(e, 'bg')}
                     aria-label="Background color"
                     sx={{
@@ -592,46 +500,19 @@ const QRControls = memo(({ options, onChange }) => {
                   >
                     <Palette
                       fontSize={isMobile ? 'small' : 'medium'}
-                      sx={{
-                        color: luminance(localOptions.bgColor) > 0.5 ? '#000' : '#fff',
-                      }}
+                      sx={{ color: luminance(localOptions.bgColor) > 0.5 ? '#000' : '#fff' }}
                     />
                   </ColorButton>
                 </span>
               </Tooltip>
-              <Tooltip
-                title={
-                  localOptions.bgColor === 'transparent'
-                    ? 'Make background solid'
-                    : 'Make background transparent'
-                }
-              >
+              <Tooltip title={localOptions.bgColor === 'transparent' ? 'Make background solid' : 'Make background transparent'}>
                 <IconButton
                   size={isMobile ? 'small' : 'medium'}
-                  onClick={() =>
-                    handleOptionChange({
-                      bgColor: localOptions.bgColor === 'transparent' ? '#ffffff' : 'transparent',
-                    })
-                  }
+                  onClick={() => handleOptionChange({ bgColor: localOptions.bgColor === 'transparent' ? '#ffffff' : 'transparent' })}
                   sx={{
-                    color:
-                      localOptions.bgColor === 'transparent'
-                        ? theme.palette.primary.main
-                        : theme.palette.text.secondary,
-                    bgcolor: alpha(
-                      localOptions.bgColor === 'transparent'
-                        ? theme.palette.primary.main
-                        : theme.palette.text.secondary,
-                      0.1
-                    ),
-                    '&:hover': {
-                      bgcolor: alpha(
-                        localOptions.bgColor === 'transparent'
-                          ? theme.palette.primary.main
-                          : theme.palette.text.secondary,
-                        0.2
-                      ),
-                    },
+                    color: localOptions.bgColor === 'transparent' ? theme.palette.primary.main : theme.palette.text.secondary,
+                    bgcolor: alpha(localOptions.bgColor === 'transparent' ? theme.palette.primary.main : theme.palette.text.secondary, 0.1),
+                    '&:hover': { bgcolor: alpha(localOptions.bgColor === 'transparent' ? theme.palette.primary.main : theme.palette.text.secondary, 0.2) },
                   }}
                 >
                   <Opacity fontSize={isMobile ? 'small' : 'medium'} />
@@ -641,18 +522,10 @@ const QRControls = memo(({ options, onChange }) => {
           </Stack>
         </Box>
 
-        {/* New Logo Section */}
         <Box>
-          <Typography
-            id="logo-section-label"
-            variant="h3"
-            component="h3"
-            mb={2}
-            sx={{ fontSize: '1rem' }}
-          >
+          <Typography id="logo-section-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem' }}>
             Custom Logo
           </Typography>
-
           <Stack spacing={2}>
             <FormControlLabel
               control={
@@ -670,12 +543,7 @@ const QRControls = memo(({ options, onChange }) => {
               <LogoPreview>
                 <img src={localOptions.logoImage} alt="QR Code Logo" className="logo-preview" />
                 <LogoActions className="logo-actions">
-                  <IconButton
-                    size="small"
-                    color="error"
-                    onClick={handleRemoveLogo}
-                    aria-label="Remove logo"
-                  >
+                  <IconButton size="small" color="error" onClick={handleRemoveLogo} aria-label="Remove logo">
                     <Delete fontSize="small" />
                   </IconButton>
                 </LogoActions>
@@ -685,13 +553,7 @@ const QRControls = memo(({ options, onChange }) => {
                 component="label"
                 variant="outlined"
                 startIcon={<CloudUpload />}
-                sx={{
-                  p: 2,
-                  border: `1px dashed ${theme.palette.divider}`,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 1,
-                }}
+                sx={{ p: 2, border: `1px dashed ${theme.palette.divider}`, display: 'flex', flexDirection: 'column', gap: 1 }}
               >
                 Upload Logo
                 <VisuallyHiddenInput
@@ -710,7 +572,7 @@ const QRControls = memo(({ options, onChange }) => {
                 </Typography>
                 <StyledSlider
                   value={localOptions.logoSize}
-                  onChange={(_, value) => handleOptionChange({ logoSize: value })}
+                  onChange={(_, value) => handleOptionChange({ logoSize: value as number })}
                   aria-labelledby="logo-size-label"
                   min={8}
                   max={30}
@@ -735,43 +597,21 @@ const QRControls = memo(({ options, onChange }) => {
               {activeColor === 'fg' ? 'QR Code Color' : 'Background Color'}
             </Typography>
             {activeColor === 'bg' && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  p: 1.5,
-                  bgcolor: alpha(theme.palette.primary.main, 0.1),
-                  borderRadius: 1,
-                }}
-              >
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  Transparent Background
-                </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', p: 1.5, bgcolor: alpha(theme.palette.primary.main, 0.1), borderRadius: 1 }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>Transparent Background</Typography>
                 <IconButton
                   size="small"
-                  onClick={() => {
-                    handleOptionChange({ bgColor: 'transparent' });
-                    setColorAnchor(null);
-                  }}
-                  sx={{
-                    color:
-                      localOptions.bgColor === 'transparent' ? 'primary.main' : 'text.secondary',
-                  }}
+                  onClick={() => { handleOptionChange({ bgColor: 'transparent' }); setColorAnchor(null); }}
+                  sx={{ color: localOptions.bgColor === 'transparent' ? 'primary.main' : 'text.secondary' }}
                 >
                   <Opacity fontSize="small" />
                 </IconButton>
               </Box>
             )}
             <HexColorPicker
-              id="hex-color-picker"
               aria-label={`${activeColor === 'fg' ? 'QR Code' : 'Background'} color picker`}
               color={activeColor === 'fg' ? localOptions.fgColor : localOptions.bgColor}
-              onChange={color =>
-                handleOptionChange({
-                  [activeColor === 'fg' ? 'fgColor' : 'bgColor']: color,
-                })
-              }
+              onChange={color => handleOptionChange({ [activeColor === 'fg' ? 'fgColor' : 'bgColor']: color })}
             />
           </Stack>
         </StyledPopover>

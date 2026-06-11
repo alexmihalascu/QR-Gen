@@ -1,4 +1,3 @@
-
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
 import Layout from './components/Layout/Layout';
@@ -9,7 +8,7 @@ const emotionCache = createCache({
   prepend: true,
 });
 
-function App() {
+function App(): JSX.Element {
   return (
     <CacheProvider value={emotionCache}>
       <Layout>

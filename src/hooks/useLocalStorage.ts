@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
 
-export const useLocalStorage = (key, defaultValue) => {
-  const [value, setValue] = useState(() => {
+export const useLocalStorage = <T>(
+  key: string,
+  defaultValue: T
+): [T, React.Dispatch<React.SetStateAction<T>>] => {
+  const [value, setValue] = useState<T>(() => {
     try {
       const saved = localStorage.getItem(key);
-      return saved ? JSON.parse(saved) : defaultValue;
+      return saved ? (JSON.parse(saved) as T) : defaultValue;
     } catch {
       return defaultValue;
     }

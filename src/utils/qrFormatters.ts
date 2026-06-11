@@ -1,14 +1,13 @@
+import type { QRTabType, QRData, WifiData, VCardData, SmsData, EventData, GeoData } from '../types/qr';
 
-const generateUID = () => {
+const generateUID = (): string => {
   return 'qr-' + Date.now() + '@qrgenerator.com';
 };
 
-const formatDateTime = (date) => {
+const formatDateTime = (date: string | Date): string => {
   if (!date) return '';
-  // datetime-local strings have no tz suffix, so Date() parses them as local time.
-  // Use local getters to avoid shifting the event time by the UTC offset.
   const d = new Date(date);
-  const pad = (n) => n.toString().padStart(2, '0');
+  const pad = (n: number): string => n.toString().padStart(2, '0');
 
   return [
     d.getFullYear(),
@@ -21,7 +20,7 @@ const formatDateTime = (date) => {
   ].join('');
 };
 
-export const formatQRData = (type, data) => {
+export const formatQRData = (type: QRTabType, data: QRData): string => {
   if (!data) return '';
 
   switch (type) {
@@ -30,9 +29,11 @@ export const formatQRData = (type, data) => {
         ? data.startsWith('http') ? data : `https://${data}`
         : '';
 
-    case 'wifi':
-      if (!data?.ssid) return '';
-      return `WIFI:T:${data.encryption};S:${data.ssid}${data.password ? `;P:${data.password}` : ''};H:false;;`;
+    case 'wifi': {
+      const d = data as WifiData;
+      if (!d?.ssid) return '';
+      return `WIFI:T:${d.encryption};S:${d.ssid}${d.password ? `;P:${d.password}` : ''};H:false;;`;
+    }
 
     case 'email':
       return typeof data === 'string' ? `mailto:${data}` : '';
@@ -41,15 +42,17 @@ export const formatQRData = (type, data) => {
       return typeof data === 'string' ? `tel:${data}` : '';
 
     case 'vcard':
-      return typeof data === 'object' ? formatVCard(data) : '';
+      return typeof data === 'object' ? formatVCard(data as VCardData) : '';
 
     case 'sms': {
-      if (!data?.phone) return '';
-      return `smsto:${data.phone}${data.message ? `:${data.message}` : ''}`;
+      const d = data as SmsData;
+      if (!d?.phone) return '';
+      return `smsto:${d.phone}${d.message ? `:${d.message}` : ''}`;
     }
 
-    case 'event':
-      if (!data?.title || !data?.start || !data?.end) return '';
+    case 'event': {
+      const d = data as EventData;
+      if (!d?.title || !d?.start || !d?.end) return '';
       return [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
@@ -57,25 +60,28 @@ export const formatQRData = (type, data) => {
         'BEGIN:VEVENT',
         `UID:${generateUID()}`,
         `DTSTAMP:${formatDateTime(new Date())}Z`,
-        `DTSTART:${formatDateTime(data.start)}Z`,
-        `DTEND:${formatDateTime(data.end)}Z`,
-        `SUMMARY:${data.title.replace(/[,;\\]/g, '\\$&')}`,
-        data.description ? `DESCRIPTION:${data.description.replace(/[,;\\]/g, '\\$&')}` : '',
-        data.location ? `LOCATION:${data.location.replace(/[,;\\]/g, '\\$&')}` : '',
+        `DTSTART:${formatDateTime(d.start)}Z`,
+        `DTEND:${formatDateTime(d.end)}Z`,
+        `SUMMARY:${d.title.replace(/[,;\\]/g, '\\$&')}`,
+        d.description ? `DESCRIPTION:${d.description.replace(/[,;\\]/g, '\\$&')}` : '',
+        d.location ? `LOCATION:${d.location.replace(/[,;\\]/g, '\\$&')}` : '',
         'END:VEVENT',
         'END:VCALENDAR'
       ].filter(Boolean).join('\r\n');
+    }
 
-    case 'geo':
-      if (!data?.lat || !data?.lng) return '';
-      return `geo:${data.lat},${data.lng}`;
+    case 'geo': {
+      const d = data as GeoData;
+      if (!d?.lat || !d?.lng) return '';
+      return `geo:${d.lat},${d.lng}`;
+    }
 
     default:
       return typeof data === 'string' ? data : '';
   }
 };
 
-const formatVCard = (data) => {
+const formatVCard = (data: VCardData): string => {
   if (!data.name) return '';
 
   const vcard = [

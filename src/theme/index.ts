@@ -1,5 +1,11 @@
 import { alpha, createTheme } from '@mui/material';
 
+declare module '@mui/material/Paper' {
+  interface PaperPropsVariantOverrides {
+    glass: true;
+  }
+}
+
 const baseTheme = {
   breakpoints: {
     values: { xs: 0, sm: 600, md: 900, lg: 1200, xl: 1536 },
@@ -69,7 +75,8 @@ const baseTheme = {
     },
     MuiPaper: {
       styleOverrides: {
-        root: ({ theme }) => ({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        root: ({ theme }: { theme: any }) => ({
           backgroundImage: 'none',
           backgroundColor: alpha(
             theme.palette.background.paper,
@@ -82,8 +89,9 @@ const baseTheme = {
       },
       variants: [
         {
-          props: { variant: 'glass' },
-          style: ({ theme }) => ({
+          props: { variant: 'glass' as const },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          style: ({ theme }: { theme: any }) => ({
             background: alpha(theme.palette.background.paper, 0.7),
             backdropFilter: 'blur(16px)',
             border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
@@ -93,8 +101,9 @@ const baseTheme = {
     },
     MuiButton: {
       styleOverrides: {
-        root: ({ theme }) => ({
-          textTransform: 'none',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        root: ({ theme }: { theme: any }) => ({
+          textTransform: 'none' as const,
           fontWeight: 600,
           borderRadius: 14,
           paddingInline: theme.spacing(2.2),
@@ -108,7 +117,8 @@ const baseTheme = {
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: ({ theme }) => ({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        root: ({ theme }: { theme: any }) => ({
           borderRadius: 14,
           backgroundColor: alpha(theme.palette.background.paper, 0.85),
           backdropFilter: 'blur(8px)',
@@ -125,7 +135,8 @@ const baseTheme = {
     },
     MuiChip: {
       styleOverrides: {
-        root: ({ theme }) => ({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        root: ({ theme }: { theme: any }) => ({
           borderRadius: 12,
           fontWeight: 600,
           letterSpacing: '0.01em',

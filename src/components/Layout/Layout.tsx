@@ -1,9 +1,14 @@
+import React from 'react';
 import { alpha, Box, Container, useMediaQuery, useTheme } from '@mui/material';
 import { motion } from 'framer-motion';
 import Footer from './Footer';
 import Header from './Header';
 
-const AmbientBackground = () => {
+interface LayoutProps {
+  children: React.ReactNode;
+}
+
+const AmbientBackground = (): JSX.Element => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
@@ -52,9 +57,7 @@ const AmbientBackground = () => {
   );
 };
 
-const Layout = ({ children }) => {
-  const theme = useTheme();
-
+const Layout = ({ children }: LayoutProps): JSX.Element => {
   return (
     <Box
       sx={{
@@ -71,7 +74,8 @@ const Layout = ({ children }) => {
 
       <Container
         maxWidth="xl"
-        component={motion.main}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        component={motion.main as any}
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
