@@ -19,7 +19,7 @@ export default tseslint.config(
         sourceType: 'module',
       },
     },
-    settings: { react: { version: '18.3' } },
+    settings: { react: { version: '19.2' } },
     plugins: {
       react,
       'react-hooks': reactHooks,
@@ -35,6 +35,14 @@ export default tseslint.config(
       'no-unused-vars': 'off',
       'react/jsx-no-target-blank': 'off',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // eslint-plugin-react-hooks v7 turns the React Compiler diagnostics on by
+      // default. They flag long-standing patterns here (write-ref-during-render
+      // in QRForm, setState-in-effect in QRGenerator) that need a deliberate
+      // state refactor rather than a mechanical fix, so keep them visible as
+      // warnings instead of failing the build on day one of the upgrade.
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/incompatible-library': 'warn',
     },
   },
 )

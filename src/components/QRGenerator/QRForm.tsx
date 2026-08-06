@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { styled } from '@mui/material/styles';
 import {
   Email,
@@ -110,15 +111,17 @@ const PhoneInput = ({ value, onChange }: PhoneInputProps): JSX.Element => {
         value={localNumber}
         onChange={e => setLocalNumber(e.target.value.replace(/[^\d]/g, ''))}
         fullWidth
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <Phone />
-              <Box component="span" sx={{ ml: 1, color: theme.palette.text.secondary }}>
-                +{country.phone}
-              </Box>
-            </InputAdornment>
-          ),
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <Phone />
+                <Box component="span" sx={{ ml: 1, color: theme.palette.text.secondary }}>
+                  +{country.phone}
+                </Box>
+              </InputAdornment>
+            ),
+          },
         }}
       />
     </Stack>
@@ -290,9 +293,11 @@ const LocationForm = ({ data, onChange }: LocationFormProps): JSX.Element => {
         error={!!error}
         helperText={error || (isOffline ? 'Currently offline - some features may be limited' : 'Enter at least 3 characters to search')}
         fullWidth
-        InputProps={{
-          startAdornment: <InputAdornment position="start"><LocationOn /></InputAdornment>,
-          endAdornment: loading && <InputAdornment position="end"><CircularProgress size={20} /></InputAdornment>,
+        slotProps={{
+          input: {
+            startAdornment: <InputAdornment position="start"><LocationOn /></InputAdornment>,
+            endAdornment: loading ? <InputAdornment position="end"><CircularProgress size={20} /></InputAdornment> : null,
+          },
         }}
       />
       <Button variant="outlined" onClick={getCurrentLocation} startIcon={<MyLocation />} disabled={loading} fullWidth>
@@ -312,7 +317,15 @@ const LocationForm = ({ data, onChange }: LocationFormProps): JSX.Element => {
         <StyledInput label="Longitude" type="number" value={data?.lng || ''} onChange={e => onChange({ ...data, lng: e.target.value })} fullWidth />
       </Stack>
       {data?.address && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1, p: 1.5, borderRadius: 1, bgcolor: theme => alpha(theme.palette.background.paper, 0.5) }}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+            mt: 1,
+            p: 1.5,
+            borderRadius: 1,
+            bgcolor: theme => alpha(theme.palette.background.paper, 0.5)
+          }}>
           📍 {data?.address || 'No location selected'}
         </Typography>
       )}
@@ -457,7 +470,7 @@ const QRForm = ({ type, data, onChange }: QRFormProps): JSX.Element => {
                 onChange={e => onChange({ ...d, ssid: e.target.value })}
                 fullWidth
                 autoComplete="off"
-                InputProps={{ startAdornment: <InputAdornment position="start"><Wifi /></InputAdornment> }}
+                slotProps={{ input: { startAdornment: <InputAdornment position="start"><Wifi /></InputAdornment> } }}
               />
               <StyledInput
                 label="Password"
@@ -466,15 +479,17 @@ const QRForm = ({ type, data, onChange }: QRFormProps): JSX.Element => {
                 onChange={e => onChange({ ...d, password: e.target.value })}
                 fullWidth
                 autoComplete="new-password"
-                InputProps={{
-                  startAdornment: <InputAdornment position="start"><Lock /></InputAdornment>,
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)} edge="end">
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: <InputAdornment position="start"><Lock /></InputAdornment>,
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)} edge="end">
+                          {showPassword ? <VisibilityOff /> : <Visibility />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
                 }}
               />
               <FormControl fullWidth>
@@ -503,7 +518,7 @@ const QRForm = ({ type, data, onChange }: QRFormProps): JSX.Element => {
               value={data as string}
               onChange={e => onChange(e.target.value)}
               fullWidth
-              InputProps={{ startAdornment: <InputAdornment position="start"><LinkIcon /></InputAdornment> }}
+              slotProps={{ input: { startAdornment: <InputAdornment position="start"><LinkIcon /></InputAdornment> } }}
             />
             {renderSocialButtons()}
           </Box>
@@ -518,7 +533,7 @@ const QRForm = ({ type, data, onChange }: QRFormProps): JSX.Element => {
               value={d.name || ''}
               onChange={e => onChange({ ...d, name: e.target.value })}
               fullWidth
-              InputProps={{ startAdornment: <InputAdornment position="start"><Person /></InputAdornment> }}
+              slotProps={{ input: { startAdornment: <InputAdornment position="start"><Person /></InputAdornment> } }}
             />
             <StyledInput
               label="Email"
@@ -526,7 +541,7 @@ const QRForm = ({ type, data, onChange }: QRFormProps): JSX.Element => {
               value={d.email || ''}
               onChange={e => onChange({ ...d, email: e.target.value })}
               fullWidth
-              InputProps={{ startAdornment: <InputAdornment position="start"><Email /></InputAdornment> }}
+              slotProps={{ input: { startAdornment: <InputAdornment position="start"><Email /></InputAdornment> } }}
             />
             <PhoneInput value={d.phone || ''} onChange={handleVcardPhone} />
             <StyledInput
@@ -536,7 +551,7 @@ const QRForm = ({ type, data, onChange }: QRFormProps): JSX.Element => {
               value={d.address || ''}
               onChange={e => onChange({ ...d, address: e.target.value })}
               fullWidth
-              InputProps={{ startAdornment: <InputAdornment position="start"><LocationOn /></InputAdornment> }}
+              slotProps={{ input: { startAdornment: <InputAdornment position="start"><LocationOn /></InputAdornment> } }}
             />
             <StyledInput label="Company" value={d.company || ''} onChange={e => onChange({ ...d, company: e.target.value })} fullWidth />
             <StyledInput label="Title" value={d.title || ''} onChange={e => onChange({ ...d, title: e.target.value })} fullWidth />
@@ -571,8 +586,8 @@ const QRForm = ({ type, data, onChange }: QRFormProps): JSX.Element => {
             <StyledInput label="Event Title" value={d?.title || ''} onChange={e => onChange({ ...d, title: e.target.value })} required fullWidth />
             <StyledInput label="Description" multiline rows={3} value={d?.description || ''} onChange={e => onChange({ ...d, description: e.target.value })} fullWidth />
             <StyledInput label="Location" value={d?.location || ''} onChange={e => onChange({ ...d, location: e.target.value })} fullWidth />
-            <StyledInput label="Start Date/Time" type="datetime-local" value={d?.start || ''} onChange={e => onChange({ ...d, start: e.target.value })} required InputLabelProps={{ shrink: true }} fullWidth />
-            <StyledInput label="End Date/Time" type="datetime-local" value={d?.end || ''} onChange={e => onChange({ ...d, end: e.target.value })} required InputLabelProps={{ shrink: true }} fullWidth />
+            <StyledInput label="Start Date/Time" type="datetime-local" value={d?.start || ''} onChange={e => onChange({ ...d, start: e.target.value })} required slotProps={{ inputLabel: { shrink: true } }} fullWidth />
+            <StyledInput label="End Date/Time" type="datetime-local" value={d?.end || ''} onChange={e => onChange({ ...d, end: e.target.value })} required slotProps={{ inputLabel: { shrink: true } }} fullWidth />
           </Stack>
         );
       }
@@ -588,12 +603,14 @@ const QRForm = ({ type, data, onChange }: QRFormProps): JSX.Element => {
             value={data as string}
             onChange={e => onChange(e.target.value)}
             fullWidth
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  {type === 'email' ? <Email /> : <Person />}
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    {type === 'email' ? <Email /> : <Person />}
+                  </InputAdornment>
+                ),
+              },
             }}
           />
         );

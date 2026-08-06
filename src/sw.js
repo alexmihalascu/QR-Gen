@@ -6,8 +6,6 @@ import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 
 self.__WB_DISABLE_DEV_LOGS = false;
 
-self.__WB_MANIFEST;
-
 cleanupOutdatedCaches();
 
 precacheAndRoute(self.__WB_MANIFEST);

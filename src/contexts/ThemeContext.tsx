@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import React, { createContext, useContext, useEffect } from 'react';
 import { Theme } from '@mui/material/styles';
 import { ThemeProvider as MUIThemeProvider } from '@mui/material/styles';

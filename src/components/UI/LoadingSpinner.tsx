@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { alpha, Box, CircularProgress, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
 import React from 'react';

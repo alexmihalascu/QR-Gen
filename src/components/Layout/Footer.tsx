@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { GitHub, LinkedIn } from '@mui/icons-material';
 import { alpha, Box, Container, IconButton, Link, Stack, Typography, useTheme } from '@mui/material';
 import { styled } from '@mui/material/styles';
@@ -32,44 +33,52 @@ const Footer = (): JSX.Element => {
 
   return (
     <motion.footer initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-    <FooterRoot>
-      <Container maxWidth="xl" sx={{ py: { xs: 2.5, md: 3 } }}>
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          spacing={{ xs: 1.8, md: 0 }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', md: 'center' }}
-        >
-          <Box>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              QR Lab by{' '}
-              <Link href="https://mhlsq.ro" target="_blank" rel="noopener noreferrer" underline="hover">
-                MHLSQ SOFTWARE
-              </Link>
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Production-ready QR creation with styling, exports and sharing.
-            </Typography>
-          </Box>
+      <FooterRoot>
+        <Container maxWidth="xl" sx={{ py: { xs: 2.5, md: 3 } }}>
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            spacing={{ xs: 1.8, md: 0 }}
+            sx={{
+              justifyContent: "space-between",
+              alignItems: { xs: 'flex-start', md: 'center' }
+            }}>
+            <Box>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                QR Lab by{' '}
+                <Link href="https://mhlsq.ro" target="_blank" rel="noopener noreferrer" underline="hover">
+                  MHLSQ SOFTWARE
+                </Link>
+              </Typography>
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>
+                Production-ready QR creation with styling, exports and sharing.
+              </Typography>
+            </Box>
 
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Social component="a" href="https://github.com/alexmihalascu" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
-              <GitHub fontSize="small" />
-            </Social>
-            <Social component="a" href="https://linkedin.com/in/alexandrumihalascu" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
-              <LinkedIn fontSize="small" />
-            </Social>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ ml: 1, pl: 1, borderLeft: `1px solid ${alpha(theme.palette.divider, 0.8)}` }}
-            >
-              © {new Date().getFullYear()}
-            </Typography>
+            <Stack direction="row" spacing={1} sx={{
+              alignItems: "center"
+            }}>
+              <Social component="a" href="https://github.com/alexmihalascu" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+                <GitHub fontSize="small" />
+              </Social>
+              <Social component="a" href="https://linkedin.com/in/alexandrumihalascu" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+                <LinkedIn fontSize="small" />
+              </Social>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  ml: 1,
+                  pl: 1,
+                  borderLeft: `1px solid ${alpha(theme.palette.divider, 0.8)}`
+                }}>
+                © {new Date().getFullYear()}
+              </Typography>
+            </Stack>
           </Stack>
-        </Stack>
-      </Container>
-    </FooterRoot>
+        </Container>
+      </FooterRoot>
     </motion.footer>
   );
 };

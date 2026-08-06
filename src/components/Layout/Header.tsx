@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { QrCode2 } from '@mui/icons-material';
 import {
   alpha,
@@ -58,43 +59,52 @@ const Header = (): JSX.Element => {
 
   return (
     <motion.div initial={{ y: -18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35 }} style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1100 }}>
-    <HeaderBar
-      position="static"
-      scrolled={scrolled ? 1 : 0}
-      elevation={0}
-    >
-      <Container maxWidth="xl">
-        <Toolbar disableGutters sx={{ minHeight: { xs: 54, md: 58 }, justifyContent: 'space-between' }}>
-          <Stack direction="row" spacing={1.6} alignItems="center">
-            <BrandBadge>
-              <QrCode2 fontSize="small" />
-            </BrandBadge>
+      <HeaderBar
+        position="static"
+        scrolled={scrolled ? 1 : 0}
+        elevation={0}
+      >
+        <Container maxWidth="xl">
+          <Toolbar disableGutters sx={{ minHeight: { xs: 54, md: 58 }, justifyContent: 'space-between' }}>
+            <Stack direction="row" spacing={1.6} sx={{
+              alignItems: "center"
+            }}>
+              <BrandBadge>
+                <QrCode2 fontSize="small" />
+              </BrandBadge>
 
-            <Box>
-              <Typography
-                variant="subtitle1"
-                sx={{
-                  fontWeight: 800,
-                  letterSpacing: '-0.02em',
-                  lineHeight: 1.1,
-                  fontSize: isMobile ? '0.95rem' : '1rem',
-                  color: theme.palette.mode === 'light' ? '#0f172a' : theme.palette.text.primary,
-                }}
-              >
-                QR Lab
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ letterSpacing: '0.04em' }}>
-                CREATE. STYLE. SHARE.
-              </Typography>
-            </Box>
-          </Stack>
+              <Box>
+                <Typography
+                  variant="subtitle1"
+                  sx={{
+                    fontWeight: 800,
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1.1,
+                    fontSize: isMobile ? '0.95rem' : '1rem',
+                    color: theme.palette.mode === 'light' ? '#0f172a' : theme.palette.text.primary,
+                  }}
+                >
+                  QR Lab
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: "text.secondary",
+                    letterSpacing: '0.04em'
+                  }}>
+                  CREATE. STYLE. SHARE.
+                </Typography>
+              </Box>
+            </Stack>
 
-          <Stack direction="row" spacing={1.25} alignItems="center">
-            <ThemeToggle />
-          </Stack>
-        </Toolbar>
-      </Container>
-    </HeaderBar>
+            <Stack direction="row" spacing={1.25} sx={{
+              alignItems: "center"
+            }}>
+              <ThemeToggle />
+            </Stack>
+          </Toolbar>
+        </Container>
+      </HeaderBar>
     </motion.div>
   );
 };

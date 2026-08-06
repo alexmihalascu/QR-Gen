@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import React from 'react';
 import { alpha, Box, Container, useMediaQuery, useTheme } from '@mui/material';
 import { motion } from 'framer-motion';

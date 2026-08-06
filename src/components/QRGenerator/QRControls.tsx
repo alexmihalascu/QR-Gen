@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { styled } from '@mui/material/styles';
 import {
   AutoAwesome,
@@ -326,7 +327,12 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
       transition={{ duration: isMobile ? 0 : 0.3 }}
     >
       <Stack spacing={isMobile ? 2 : 2.5}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: "center",
+            justifyContent: "space-between"
+          }}>
           <StyledHeading component="h2" variant="h2">
             Customize QR Code
           </StyledHeading>
@@ -338,11 +344,26 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         </Stack>
 
         <Box>
-          <Typography id="preset-picker-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography
+            id="preset-picker-label"
+            variant="h3"
+            component="h3"
+            sx={{
+              mb: 2,
+              fontSize: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1
+            }}>
             <AutoAwesome fontSize="small" />
             Presets
           </Typography>
-          <Stack direction="row" flexWrap="wrap" gap={1}>
+          <Stack
+            direction="row"
+            sx={{
+              flexWrap: "wrap",
+              gap: 1
+            }}>
             {presetStyles.map(preset => (
               <Chip
                 key={preset.key}
@@ -361,7 +382,14 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         </Box>
 
         <Box>
-          <Typography id="style-settings-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem' }}>
+          <Typography
+            id="style-settings-label"
+            variant="h3"
+            component="h3"
+            sx={{
+              mb: 2,
+              fontSize: '1rem'
+            }}>
             Style Settings
           </Typography>
           <Stack spacing={2}>
@@ -412,10 +440,19 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         <Divider />
 
         <Box>
-          <Typography id="size-slider-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem' }}>
+          <Typography
+            id="size-slider-label"
+            variant="h3"
+            component="h3"
+            sx={{
+              mb: 2,
+              fontSize: '1rem'
+            }}>
             Size: {localOptions.size}px
           </Typography>
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={2} sx={{
+            alignItems: "center"
+          }}>
             <Tooltip title="Decrease size">
               <span>
                 <IconButton
@@ -464,7 +501,14 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         </Box>
 
         <Box>
-          <Typography id="color-picker-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem' }}>
+          <Typography
+            id="color-picker-label"
+            variant="h3"
+            component="h3"
+            sx={{
+              mb: 2,
+              fontSize: '1rem'
+            }}>
             Colors
           </Typography>
           <Stack direction="row" spacing={2}>
@@ -523,7 +567,14 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         </Box>
 
         <Box>
-          <Typography id="logo-section-label" variant="h3" component="h3" mb={2} sx={{ fontSize: '1rem' }}>
+          <Typography
+            id="logo-section-label"
+            variant="h3"
+            component="h3"
+            sx={{
+              mb: 2,
+              fontSize: '1rem'
+            }}>
             Custom Logo
           </Typography>
           <Stack spacing={2}>

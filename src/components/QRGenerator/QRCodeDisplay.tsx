@@ -97,7 +97,12 @@ const QRCodeDisplay = forwardRef<HTMLDivElement, QRCodeDisplayProps>(
             <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.9rem' }}>
               {title || 'QR Code'}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.75rem' }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                fontSize: '0.75rem'
+              }}>
               {subtitle || 'Select a type and fill the form to generate.'}
             </Typography>
           </Box>
@@ -112,7 +117,12 @@ const QRCodeDisplay = forwardRef<HTMLDivElement, QRCodeDisplayProps>(
             }}
           >
             {!data && (
-              <Stack spacing={1} alignItems="center" sx={{ color: 'text.secondary' }}>
+              <Stack
+                spacing={1}
+                sx={{
+                  alignItems: "center",
+                  color: 'text.secondary'
+                }}>
                 <QrCode2 sx={{ fontSize: 44, opacity: 0.7 }} />
                 <Typography variant="caption">Your QR preview appears here</Typography>
               </Stack>
@@ -146,7 +156,9 @@ const QRCodeDisplay = forwardRef<HTMLDivElement, QRCodeDisplayProps>(
           </Stage>
 
           {data && (
-            <Stack direction="row" spacing={1} flexWrap="wrap">
+            <Stack direction="row" spacing={1} sx={{
+              flexWrap: "wrap"
+            }}>
               <Typography
                 variant="caption"
                 sx={{
@@ -160,7 +172,12 @@ const QRCodeDisplay = forwardRef<HTMLDivElement, QRCodeDisplayProps>(
               >
                 {detectTypeLabel(data)}
               </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ pt: 0.4 }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  pt: 0.4
+                }}>
                 {data.length > 56 ? `${data.slice(0, 56)}...` : data}
               </Typography>
             </Stack>

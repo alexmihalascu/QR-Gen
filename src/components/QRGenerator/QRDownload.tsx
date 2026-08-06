@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { styled } from '@mui/material/styles';
 import {
   ArrowDropDown,
@@ -28,7 +29,7 @@ import {
   useTheme,
   Zoom,
 } from '@mui/material';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import React, { useCallback, useMemo, useState } from 'react';
 import type { QROptions } from '../../types/qr';
 
@@ -126,12 +127,12 @@ const LoadingIndicator = ({ size = 20 }: { size?: number }): JSX.Element => (
   </Box>
 );
 
-const buttonVariants = {
+const buttonVariants: Variants = {
   initial: { opacity: 0, y: 20 },
   animate: (index: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: index * 0.07, duration: 0.3, ease: 'easeOut' },
+    transition: { delay: index * 0.07, duration: 0.3, ease: 'easeOut' as const },
   }),
   exit: { opacity: 0, y: -10, transition: { duration: 0.2 } },
 };
@@ -403,7 +404,7 @@ const QRDownload = ({ qrRef, qrData, options }: QRDownloadProps): JSX.Element =>
         setMessage({ type: 'error', text: `Failed to download as ${format.toUpperCase()}` });
       } finally { setLoadingType(''); }
     },
-    [downloadSVG, getFileName, options?.size, qrData, qrRef, svgToCanvas]
+    [downloadSVG, getFileName, options, qrData, qrRef, svgToCanvas]
   );
 
   const handleShareImage = useCallback(async (): Promise<void> => {
@@ -501,7 +502,7 @@ const QRDownload = ({ qrRef, qrData, options }: QRDownloadProps): JSX.Element =>
     } catch (err) {
       console.error('Copy image error:', err);
       try {
-        const pngBlob = blob || await getPngBlob();
+        const pngBlob = blob || (await getPngBlob());
         const fileName = getFileName('png');
         const { saveAs } = await import('file-saver');
         saveAs(pngBlob, fileName);
@@ -587,7 +588,15 @@ const QRDownload = ({ qrRef, qrData, options }: QRDownloadProps): JSX.Element =>
     <Box sx={{ mt: 1.5, width: '100%' }}>
       {!qrData && (
         <Fade in={!qrData} timeout={800}>
-          <Typography variant="body2" align="center" color="text.secondary" sx={{ mb: 2, fontStyle: 'italic', opacity: 0.7 }}>
+          <Typography
+            variant="body2"
+            align="center"
+            sx={{
+              color: "text.secondary",
+              mb: 2,
+              fontStyle: 'italic',
+              opacity: 0.7
+            }}>
             Generate a QR code to enable download, copy and share options
           </Typography>
         </Fade>
@@ -631,7 +640,7 @@ const QRDownload = ({ qrRef, qrData, options }: QRDownloadProps): JSX.Element =>
         anchorEl={copyMenuAnchor}
         open={Boolean(copyMenuAnchor)}
         onClose={closeCopyMenu}
-        PaperProps={{ sx: { minWidth: 230, borderRadius: 2, backdropFilter: 'blur(12px)', backgroundColor: alpha(theme.palette.background.paper, 0.9), border: `1px solid ${alpha(theme.palette.divider, 0.4)}` } }}
+        slotProps={{ paper: { sx: { minWidth: 230, borderRadius: 2, backdropFilter: 'blur(12px)', backgroundColor: alpha(theme.palette.background.paper, 0.9), border: `1px solid ${alpha(theme.palette.divider, 0.4)}` } } }}
       >
         <MenuItem onClick={copyToClipboard} disabled={!qrData || !!loadingType}>
           <ListItemIcon><ContentCopyOutlined fontSize="small" /></ListItemIcon>
@@ -653,7 +662,7 @@ const QRDownload = ({ qrRef, qrData, options }: QRDownloadProps): JSX.Element =>
         anchorEl={shareMenuAnchor}
         open={Boolean(shareMenuAnchor)}
         onClose={closeShareMenu}
-        PaperProps={{ sx: { minWidth: 230, borderRadius: 2, backdropFilter: 'blur(12px)', backgroundColor: alpha(theme.palette.background.paper, 0.9), border: `1px solid ${alpha(theme.palette.divider, 0.4)}` } }}
+        slotProps={{ paper: { sx: { minWidth: 230, borderRadius: 2, backdropFilter: 'blur(12px)', backgroundColor: alpha(theme.palette.background.paper, 0.9), border: `1px solid ${alpha(theme.palette.divider, 0.4)}` } } }}
       >
         {canShare && (
           <MenuItem onClick={handleShareImage} disabled={!qrData || !!loadingType}>
@@ -692,7 +701,7 @@ const QRDownload = ({ qrRef, qrData, options }: QRDownloadProps): JSX.Element =>
               <Alert
                 severity={message.type ?? undefined}
                 variant="filled"
-                sx={{ width: '100%', boxShadow: theme.shadows[6], borderRadius: theme.shape.borderRadius * 1.5 }}
+                sx={{ width: '100%', boxShadow: theme.shadows[6], borderRadius: Number(theme.shape.borderRadius) * 1.5 }}
                 onClose={() => setMessage({ type: null, text: '' })}
               >
                 {message.text}

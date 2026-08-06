@@ -5,11 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   plugins: [
-    react({
-      babel: {
-        plugins: [['@emotion/babel-plugin', { sourceMap: false }]]
-      }
-    }),
+    react(),
     compression({
       algorithm: 'brotliCompress',
       ext: '.br',
@@ -54,12 +50,19 @@ export default defineConfig({
     },
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor': ['react', 'react-dom'],
-          'material': ['@mui/material', '@emotion/react', '@emotion/styled'],
-          'icons': ['@mui/icons-material'],
-          'features': ['qrcode.react', 'pigeon-maps'],
-          'utils': ['file-saver', 'jspdf', 'libphonenumber-js']
+        // Rolldown (Vite 8) only accepts the function form of manualChunks.
+        // jspdf and file-saver are deliberately left unassigned: both are loaded
+        // via `await import(...)` in QRDownload, so keeping them out of a named
+        // chunk lets them stay async and download only when a user exports.
+        manualChunks(id: string) {
+          const path = id.replace(/\\/g, '/');
+          if (!path.includes('node_modules')) return;
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(path)) return 'vendor';
+          if (path.includes('@mui/icons-material')) return 'icons';
+          if (path.includes('@mui/material') || path.includes('@emotion/')) return 'material';
+          if (path.includes('qrcode.react') || path.includes('pigeon-maps')) return 'features';
+          if (path.includes('libphonenumber-js')) return 'phone';
+          return;
         },
         chunkFileNames: 'assets/[name].[hash].js',
         assetFileNames: 'assets/[name].[hash][extname]',

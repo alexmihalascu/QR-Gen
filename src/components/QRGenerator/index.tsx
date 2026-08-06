@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { styled } from '@mui/material/styles';
 import {
   AutoFixHigh,
@@ -51,7 +52,9 @@ import QRForm from './QRForm';
 import type { QRTabType, QRData, QROptions, HistoryItem, Template } from '../../types/qr';
 
 const TABS: Array<{ value: QRTabType; label: string; icon: React.ReactElement }> = [
-  { value: 'url', label: 'URL', icon: <LinkIcon fontSize="small" /> },
+  { value: 'url', label: 'URL', icon: <LinkIcon sx={{
+    fontSize: "small"
+  }} /> },
   { value: 'text', label: 'Text', icon: <TextFields fontSize="small" /> },
   { value: 'email', label: 'Email', icon: <Email fontSize="small" /> },
   { value: 'phone', label: 'Phone', icon: <Phone fontSize="small" /> },
@@ -221,7 +224,11 @@ const getInitialDataForTab = (tab: QRTabType): QRData => {
 
 const getIconForType = (type: QRTabType): React.ReactElement => {
   switch (type) {
-    case 'url': return <LinkIcon fontSize="small" />;
+    case 'url': return (
+      <LinkIcon sx={{
+        fontSize: "small"
+      }} />
+    );
     case 'text': return <TextFields fontSize="small" />;
     case 'email': return <Email fontSize="small" />;
     case 'phone': return <Phone fontSize="small" />;
@@ -435,7 +442,13 @@ const QRGenerator = (): JSX.Element => {
   return (
     <Root>
       <Hero initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            alignItems: "center",
+            justifyContent: "space-between"
+          }}>
           <Box sx={{ minWidth: 0 }}>
             {!isMobile && (
               <Typography variant="overline" sx={{ letterSpacing: '0.12em', color: 'text.secondary', fontSize: '0.65rem' }}>
@@ -446,7 +459,14 @@ const QRGenerator = (): JSX.Element => {
               {isMobile ? 'QR Lab Studio' : 'Rebuild how people scan your content.'}
             </Typography>
             {!isMobile && (
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4, maxWidth: 560, fontSize: '0.8rem' }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "text.secondary",
+                  mt: 0.4,
+                  maxWidth: 560,
+                  fontSize: '0.8rem'
+                }}>
                 Configure payloads, style every detail, export or share instantly.
               </Typography>
             )}
@@ -457,8 +477,15 @@ const QRGenerator = (): JSX.Element => {
       <MainGrid>
         <Panel initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
           <Stack spacing={1.5}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Stack direction="row" spacing={1} alignItems="center">
+            <Stack
+              direction="row"
+              sx={{
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}>
+              <Stack direction="row" spacing={1} sx={{
+                alignItems: "center"
+              }}>
                 <QrCode2 fontSize="small" />
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>Builder</Typography>
               </Stack>
@@ -503,13 +530,21 @@ const QRGenerator = (): JSX.Element => {
             <Collapse in={!isMobile || showBuilderExtras}>
               <Stack spacing={1.2}>
                 <HintSurface>
-                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ xs: 'stretch', sm: 'center' }}>
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{
+                    alignItems: { xs: 'stretch', sm: 'center' }
+                  }}>
                     <Button size="small" variant="outlined" startIcon={<Bolt />} onClick={randomizeStyle}>Random Style</Button>
                     <Button size="small" variant="outlined" startIcon={<AutoFixHigh />} onClick={() => availableTemplates[0] && applyTemplate(availableTemplates[0])} disabled={!availableTemplates.length}>Load Demo</Button>
                     <Button size="small" variant="outlined" startIcon={<RestartAlt />} onClick={resetCurrentForm}>Clear Current</Button>
                   </Stack>
                   {!isMobile && (
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.9 }}>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "text.secondary",
+                        display: 'block',
+                        mt: 0.9
+                      }}>
                       Shortcuts: `Ctrl+Shift+R` random style, `Ctrl+Shift+D` demo payload, `Ctrl+Shift+K` clear.
                     </Typography>
                   )}
@@ -517,7 +552,14 @@ const QRGenerator = (): JSX.Element => {
 
                 {availableTemplates.length > 0 && (
                   <HintSurface>
-                    <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1, flexWrap: 'wrap' }}>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{
+                        alignItems: "center",
+                        mb: 1,
+                        flexWrap: 'wrap'
+                      }}>
                       <InfoOutlined sx={{ fontSize: 16 }} />
                       <Typography variant="subtitle2">Smart Templates</Typography>
                     </Stack>
@@ -531,8 +573,16 @@ const QRGenerator = (): JSX.Element => {
 
                 {history.length > 0 && (
                   <Box>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                      <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack
+                      direction="row"
+                      sx={{
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        mb: 1
+                      }}>
+                      <Stack direction="row" spacing={1} sx={{
+                        alignItems: "center"
+                      }}>
                         <History fontSize="small" />
                         <Typography variant="subtitle2">Recent Compositions</Typography>
                       </Stack>
@@ -578,7 +628,14 @@ const QRGenerator = (): JSX.Element => {
         <StickyPanel>
           <Panel initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35 }}>
             <Stack spacing={1.5}>
-              <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5}>
+              <Stack
+                direction="row"
+                sx={{
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 0.5
+                }}>
                 <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '0.95rem' }}>Live Canvas</Typography>
                 <Stack direction="row" spacing={0.6}>
                   <Chip size="small" label={activeTab.toUpperCase()} variant="outlined" />
@@ -587,7 +644,14 @@ const QRGenerator = (): JSX.Element => {
               </Stack>
 
               <HintSurface sx={{ py: 0.8 }}>
-                <Stack direction="row" spacing={0.6} alignItems="center" flexWrap="wrap" gap={0.5}>
+                <Stack
+                  direction="row"
+                  spacing={0.6}
+                  sx={{
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 0.5
+                  }}>
                   <Chip
                     size="small"
                     color={scanInsights.score >= 80 ? 'success' : scanInsights.score >= 60 ? 'info' : 'warning'}
@@ -618,22 +682,31 @@ const QRGenerator = (): JSX.Element => {
         anchor="bottom"
         open={isMobile && controlsDrawerOpen}
         onClose={() => setControlsDrawerOpen(false)}
-        PaperProps={{
-          sx: {
-            borderTopLeftRadius: 18,
-            borderTopRightRadius: 18,
-            border: `1px solid ${alpha(theme.palette.divider, 0.65)}`,
-            borderBottom: 0,
-            maxHeight: '88vh',
-            p: 1.2,
-            background:
-              theme.palette.mode === 'dark'
-                ? `linear-gradient(160deg, ${alpha(theme.palette.background.paper, 0.95)} 0%, ${alpha('#0f172a', 0.96)} 100%)`
-                : `linear-gradient(160deg, ${alpha('#ffffff', 0.98)} 0%, ${alpha('#f8fafc', 0.98)} 100%)`,
-          },
+        slotProps={{
+          paper: {
+            sx: {
+              borderTopLeftRadius: 18,
+              borderTopRightRadius: 18,
+              border: `1px solid ${alpha(theme.palette.divider, 0.65)}`,
+              borderBottom: 0,
+              maxHeight: '88vh',
+              p: 1.2,
+              background:
+                theme.palette.mode === 'dark'
+                  ? `linear-gradient(160deg, ${alpha(theme.palette.background.paper, 0.95)} 0%, ${alpha('#0f172a', 0.96)} 100%)`
+                  : `linear-gradient(160deg, ${alpha('#ffffff', 0.98)} 0%, ${alpha('#f8fafc', 0.98)} 100%)`,
+            },
+          }
         }}
       >
-        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ px: 1, py: 0.5 }}>
+        <Stack
+          direction="row"
+          sx={{
+            justifyContent: "space-between",
+            alignItems: "center",
+            px: 1,
+            py: 0.5
+          }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Advanced Styling</Typography>
           <IconButton size="small" onClick={() => setControlsDrawerOpen(false)} aria-label="Close styling panel">
             <Close fontSize="small" />

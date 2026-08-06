@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { NightsStay, WbSunny } from '@mui/icons-material';
 import { alpha, Box, IconButton, Tooltip } from '@mui/material';
 import { keyframes } from '@mui/system';

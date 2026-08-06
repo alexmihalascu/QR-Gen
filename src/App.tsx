@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
 import Layout from './components/Layout/Layout';
