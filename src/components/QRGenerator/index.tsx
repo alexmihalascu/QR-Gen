@@ -179,7 +179,7 @@ const TypeTabs = styled(Tabs)(({ theme }) => ({
     fontWeight: 600,
     color: theme.palette.text.secondary,
     '&.Mui-selected': { color: theme.palette.primary.main, backgroundColor: alpha(theme.palette.primary.main, 0.1) },
-    [theme.breakpoints.down('sm')]: { minHeight: 38, padding: '6px 10px', fontSize: '0.78rem' },
+    [theme.breakpoints.down('sm')]: { minHeight: 44, padding: '6px 10px', fontSize: '0.78rem' },
   },
 }));
 
@@ -195,21 +195,6 @@ const HintSurface = styled(Box)(({ theme }) => ({
       : alpha(theme.palette.background.default, 0.7),
   padding: theme.spacing(1.2),
 }));
-
-const MobileSwitcher = styled(Box)(({ theme }) => ({
-  position: 'sticky',
-  top: 60,
-  zIndex: 20,
-  marginBottom: theme.spacing(1),
-  padding: theme.spacing(0.5),
-  borderRadius: 12,
-  border: `1px solid ${alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.3 : 0.7)}`,
-  background: alpha(theme.palette.background.paper, 0.9),
-  backdropFilter: 'blur(8px)',
-}));
-
-// MobileSwitcher is defined but used conditionally - keeping for future use
-void MobileSwitcher;
 
 const getInitialDataForTab = (tab: QRTabType): QRData => {
   switch (tab) {
@@ -307,7 +292,6 @@ const QRGenerator = (): JSX.Element => {
   const [activeTab, setActiveTab] = useState<QRTabType>('url');
   const [qrData, setQRData] = useState<QRData>('https://mhlsq.ro');
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
-  const [mobileView, setMobileView] = useState<'builder' | 'preview'>('builder');
   const [controlsDrawerOpen, setControlsDrawerOpen] = useState(false);
   const [showBuilderExtras, setShowBuilderExtras] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>(() => {
@@ -323,14 +307,10 @@ const QRGenerator = (): JSX.Element => {
     } catch { return defaultOptions; }
   });
 
-  // mobileView is set but also used to determine active panel - suppress unused warning
-  void mobileView;
-
   const availableTemplates = useMemo(() => TEMPLATE_LIBRARY[activeTab] || [], [activeTab]);
 
   useEffect(() => {
     if (!isMobile) {
-      setMobileView('builder');
       setControlsDrawerOpen(false);
       setShowBuilderExtras(true);
     } else {
@@ -338,8 +318,18 @@ const QRGenerator = (): JSX.Element => {
     }
   }, [isMobile]);
 
-  useEffect(() => { localStorage.setItem('qrHistory', JSON.stringify(history)); }, [history]);
-  useEffect(() => { localStorage.setItem('qrOptions', JSON.stringify(qrOptions)); }, [qrOptions]);
+  // qrOptions can carry a base64 logo data URL, which is easily large enough to
+  // blow the ~5MB origin quota. A failed persist must not take the app down.
+  const persist = (key: string, value: unknown): void => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (err) {
+      console.warn(`Could not persist "${key}" to localStorage:`, err);
+    }
+  };
+
+  useEffect(() => { persist('qrHistory', history); }, [history]);
+  useEffect(() => { persist('qrOptions', qrOptions); }, [qrOptions]);
 
   useEffect(() => {
     setQROptions(prev => ({
@@ -487,7 +477,7 @@ const QRGenerator = (): JSX.Element => {
                 alignItems: "center"
               }}>
                 <QrCode2 fontSize="small" />
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>Builder</Typography>
+                <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>Builder</Typography>
               </Stack>
               <Chip size="small" label={TABS.find(tab => tab.value === activeTab)?.label || 'QR'} />
             </Stack>
@@ -511,7 +501,7 @@ const QRGenerator = (): JSX.Element => {
                       size="small"
                       variant={activeTab === tab.value ? 'contained' : 'text'}
                       onClick={() => selectTab(tab.value)}
-                      sx={{ minWidth: 0, minHeight: 36, px: 0.5, py: 0.5, fontSize: '0.7rem', lineHeight: 1.2, whiteSpace: 'normal', display: 'flex', flexDirection: 'column', gap: 0.2, borderRadius: 2, '& .MuiSvgIcon-root': { fontSize: '0.85rem' } }}
+                      sx={{ minWidth: 0, minHeight: 44, px: 0.5, py: 0.5, fontSize: '0.7rem', lineHeight: 1.2, whiteSpace: 'normal', display: 'flex', flexDirection: 'column', gap: 0.2, borderRadius: 2, '& .MuiSvgIcon-root': { fontSize: '0.85rem' } }}
                     >
                       {tab.icon}
                       {MOBILE_TAB_LABELS[tab.value] || tab.label}
@@ -636,7 +626,7 @@ const QRGenerator = (): JSX.Element => {
                   flexWrap: "wrap",
                   gap: 0.5
                 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '0.95rem' }}>Live Canvas</Typography>
+                <Typography variant="h6" component="h2" sx={{ fontWeight: 700, fontSize: '0.95rem' }}>Live Canvas</Typography>
                 <Stack direction="row" spacing={0.6}>
                   <Chip size="small" label={activeTab.toUpperCase()} variant="outlined" />
                   <Chip size="small" label={`${qrOptions.size}px`} variant="outlined" />

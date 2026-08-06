@@ -102,9 +102,10 @@ const ColorButton = styled(IconButton, {
     transform: 'scale(1.1)',
     boxShadow: theme.shadows[4],
   },
+  // 44px keeps the swatch at the minimum comfortable touch target on phones.
   '@media (max-width: 600px)': {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
   },
 }));
 
@@ -325,7 +326,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
       initial={isMobile ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: isMobile ? 0 : 0.3 }}
-    >
+ >
       <Stack spacing={isMobile ? 2 : 2.5}>
         <Stack
           direction="row"
@@ -333,7 +334,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
             alignItems: "center",
             justifyContent: "space-between"
           }}>
-          <StyledHeading component="h2" variant="h2">
+          <StyledHeading component="h3" variant="h2">
             Customize QR Code
           </StyledHeading>
           <Tooltip title="Reset all settings">
@@ -346,12 +347,10 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         <Box>
           <Typography
             id="preset-picker-label"
-            variant="h3"
-            component="h3"
+            variant="h4"
+            component="h4"
             sx={{
-              mb: 2,
-              fontSize: '1rem',
-              display: 'flex',
+              mb: 2,              display: 'flex',
               alignItems: 'center',
               gap: 1
             }}>
@@ -384,12 +383,11 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         <Box>
           <Typography
             id="style-settings-label"
-            variant="h3"
-            component="h3"
+            variant="h4"
+            component="h4"
             sx={{
-              mb: 2,
-              fontSize: '1rem'
-            }}>
+              mb: 2
+                        }}>
             Style Settings
           </Typography>
           <Stack spacing={2}>
@@ -400,7 +398,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
                 value={localOptions.level}
                 label="Error Correction"
                 onChange={(event: SelectChangeEvent) => handleOptionChange({ level: event.target.value as QROptions['level'] })}
-              >
+ >
                 <MenuItem value="L">Low (7%)</MenuItem>
                 <MenuItem value="M">Medium (15%)</MenuItem>
                 <MenuItem value="Q">Quartile (25%)</MenuItem>
@@ -442,12 +440,11 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         <Box>
           <Typography
             id="size-slider-label"
-            variant="h3"
-            component="h3"
+            variant="h4"
+            component="h4"
             sx={{
-              mb: 2,
-              fontSize: '1rem'
-            }}>
+              mb: 2
+                        }}>
             Size: {localOptions.size}px
           </Typography>
           <Stack direction="row" spacing={2} sx={{
@@ -460,7 +457,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
                   size={isMobile ? 'small' : 'medium'}
                   onClick={() => handleZoom('out')}
                   disabled={localOptions.size <= 128}
-                >
+ >
                   <ZoomOut fontSize={isMobile ? 'small' : 'medium'} />
                 </IconButton>
               </span>
@@ -492,7 +489,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
                   size={isMobile ? 'small' : 'medium'}
                   onClick={() => handleZoom('in')}
                   disabled={localOptions.size >= 1024}
-                >
+ >
                   <ZoomIn fontSize={isMobile ? 'small' : 'medium'} />
                 </IconButton>
               </span>
@@ -503,12 +500,11 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         <Box>
           <Typography
             id="color-picker-label"
-            variant="h3"
-            component="h3"
+            variant="h4"
+            component="h4"
             sx={{
-              mb: 2,
-              fontSize: '1rem'
-            }}>
+              mb: 2
+                        }}>
             Colors
           </Typography>
           <Stack direction="row" spacing={2}>
@@ -519,7 +515,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
                   onClick={e => handleColorClick(e, 'fg')}
                   aria-label="Change QR code color"
                   aria-describedby="color-picker-label"
-                >
+ >
                   <Palette
                     fontSize={isMobile ? 'small' : 'medium'}
                     sx={{ color: luminance(localOptions.fgColor) > 0.5 ? '#000' : '#fff' }}
@@ -541,7 +537,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
                           ? 'repeating-conic-gradient(#808080 0% 25%, transparent 0% 50%) 50% / 8px 8px'
                           : localOptions.bgColor,
                     }}
-                  >
+ >
                     <Palette
                       fontSize={isMobile ? 'small' : 'medium'}
                       sx={{ color: luminance(localOptions.bgColor) > 0.5 ? '#000' : '#fff' }}
@@ -558,7 +554,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
                     bgcolor: alpha(localOptions.bgColor === 'transparent' ? theme.palette.primary.main : theme.palette.text.secondary, 0.1),
                     '&:hover': { bgcolor: alpha(localOptions.bgColor === 'transparent' ? theme.palette.primary.main : theme.palette.text.secondary, 0.2) },
                   }}
-                >
+ >
                   <Opacity fontSize={isMobile ? 'small' : 'medium'} />
                 </IconButton>
               </Tooltip>
@@ -569,12 +565,11 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
         <Box>
           <Typography
             id="logo-section-label"
-            variant="h3"
-            component="h3"
+            variant="h4"
+            component="h4"
             sx={{
-              mb: 2,
-              fontSize: '1rem'
-            }}>
+              mb: 2
+                        }}>
             Custom Logo
           </Typography>
           <Stack spacing={2}>
@@ -605,7 +600,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
                 variant="outlined"
                 startIcon={<CloudUpload />}
                 sx={{ p: 2, border: `1px dashed ${theme.palette.divider}`, display: 'flex', flexDirection: 'column', gap: 1 }}
-              >
+ >
                 Upload Logo
                 <VisuallyHiddenInput
                   type="file"
@@ -642,7 +637,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
           onClose={() => setColorAnchor(null)}
           anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
           transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-        >
+ >
           <Stack spacing={2.5}>
             <Typography variant="subtitle2" sx={{ color: 'text.primary' }}>
               {activeColor === 'fg' ? 'QR Code Color' : 'Background Color'}
@@ -654,7 +649,7 @@ const QRControls = memo(({ options, onChange }: QRControlsProps): JSX.Element =>
                   size="small"
                   onClick={() => { handleOptionChange({ bgColor: 'transparent' }); setColorAnchor(null); }}
                   sx={{ color: localOptions.bgColor === 'transparent' ? 'primary.main' : 'text.secondary' }}
-                >
+ >
                   <Opacity fontSize="small" />
                 </IconButton>
               </Box>

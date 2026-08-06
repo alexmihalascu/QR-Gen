@@ -10,7 +10,24 @@
     <meta name="description" content="Create custom QR codes for URLs, text, Wi-Fi, vCards and more. Free QR code generator with multiple formats support (PNG, SVG, PDF) and customization options." />
     <meta name="keywords" content="qr code generator, qr codes, qr generator, custom qr codes, free qr codes, wifi qr code, vcard qr code" />
     <meta name="author" content="Alexandru Mihalașcu" />
-    
+    <link rel="canonical" href="https://qr.mhlsq.ro/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://qr.mhlsq.ro/" />
+    <meta property="og:site_name" content="QR Lab" />
+    <meta property="og:title" content="QR Code Generator - Create Custom QR Codes Instantly" />
+    <meta property="og:description" content="Create custom QR codes for URLs, text, Wi-Fi, vCards and more. Free QR code generator with multiple formats support (PNG, SVG, PDF) and customization options." />
+    <meta property="og:image" content="https://qr.mhlsq.ro/assets/android-chrome-512x512.png" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://qr.mhlsq.ro/" />
+    <meta name="twitter:title" content="QR Code Generator - Create Custom QR Codes Instantly" />
+    <meta name="twitter:description" content="Create custom QR codes for URLs, text, Wi-Fi, vCards and more. Free, with PNG, SVG and PDF export." />
+    <meta name="twitter:image" content="https://qr.mhlsq.ro/assets/android-chrome-512x512.png" />
+
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
@@ -21,18 +38,9 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e293b" media="(prefers-color-scheme: dark)" />
     
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/icon?family=Material+Icons&display=swap"
-    />
-    
+    <!-- Fonts are self-hosted via @fontsource-variable/space-grotesk (see src/main.tsx)
+         so typography survives offline in the PWA and nothing render-blocks on a CDN. -->
+
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

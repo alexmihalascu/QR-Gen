@@ -14,7 +14,7 @@ const baseTheme = {
     borderRadius: 16,
   },
   typography: {
-    fontFamily: "'Space Grotesk', 'Manrope', 'Segoe UI', sans-serif",
+    fontFamily: "'Space Grotesk Variable', 'Space Grotesk', 'Segoe UI', sans-serif",
     fontWeightLight: 300,
     fontWeightRegular: 400,
     fontWeightMedium: 500,
@@ -30,6 +30,17 @@ const baseTheme = {
       fontSize: 'clamp(1.3rem, 3vw, 1.7rem)',
       lineHeight: 1.3,
       letterSpacing: '-0.015em',
+    },
+    h3: {
+      fontWeight: 700,
+      fontSize: 'clamp(1.05rem, 2.4vw, 1.25rem)',
+      lineHeight: 1.35,
+      letterSpacing: '-0.01em',
+    },
+    h4: {
+      fontWeight: 600,
+      fontSize: 'clamp(1rem, 2.2vw, 1.1rem)',
+      lineHeight: 1.4,
     },
     h5: {
       fontWeight: 600,
@@ -64,7 +75,7 @@ const baseTheme = {
     MuiCssBaseline: {
       styleOverrides: {
         ':root': {
-          fontFamily: "'Space Grotesk', 'Manrope', 'Segoe UI', sans-serif",
+          fontFamily: "'Space Grotesk Variable', 'Space Grotesk', 'Segoe UI', sans-serif",
         },
         body: {
           transition: 'background-color 0.25s, color 0.25s',

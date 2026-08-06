@@ -36,7 +36,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { motion } from 'framer-motion';
-import { Map, Marker } from 'pigeon-maps';
+import { Draggable, Map, Marker } from 'pigeon-maps';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { debounce } from '../../utils/debounce';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
@@ -177,7 +177,7 @@ const LocationForm = ({ data, onChange }: LocationFormProps): JSX.Element => {
     return result.display_name;
   };
 
-  const handleMarkerDrag = async ({ anchor: [lat, lng] }: { anchor: [number, number] }): Promise<void> => {
+  const handleMarkerDrag = async ([lat, lng]: [number, number]): Promise<void> => {
     if (isOffline) { setError('Cannot fetch address details: No internet connection'); return; }
     setLoading(true);
     setQuery('');
@@ -305,11 +305,14 @@ const LocationForm = ({ data, onChange }: LocationFormProps): JSX.Element => {
       </Button>
       <Box sx={{ width: '100%', height: { xs: 220, sm: 280, md: 300 }, borderRadius: 2, overflow: 'hidden', border: theme => `1px solid ${theme.palette.divider}` }}>
         <Map defaultCenter={center} center={center} defaultZoom={11} onClick={handleMapClick as (payload: unknown) => void}>
-          <Marker
-            width={50}
-            color="#FF0000"
+          {/* Marker itself has no drag support in pigeon-maps; Draggable is the
+              overlay that provides it, so the pin is wrapped rather than bare. */}
+          <Draggable
             anchor={[Number(data?.lat) || center[0], Number(data?.lng) || center[1]]}
-          />
+            onDragEnd={handleMarkerDrag}
+          >
+            <Marker width={50} color="#FF0000" />
+          </Draggable>
         </Map>
       </Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>

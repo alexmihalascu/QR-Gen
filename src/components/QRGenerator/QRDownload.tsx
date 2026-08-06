@@ -75,7 +75,7 @@ const DownloadButton = styled(motion.button, {
     alignItems: 'center',
     gap: theme.spacing(0.5),
     width: '100%',
-    height: isMobile ? 36 : 40,
+    height: isMobile ? 44 : 40,
     maxWidth: '100%',
     justifyContent: 'center',
     whiteSpace: 'nowrap',
@@ -529,9 +529,13 @@ const QRDownload = ({ qrRef, qrData, options }: QRDownloadProps): JSX.Element =>
     return (
       <Tooltip
         key={`btn-${format}`}
+        // A disabled button used to show an empty tooltip, leaving no clue why
+        // it was dead. Say what is missing instead.
         title={
-          !!loadingType || !qrData
-            ? ''
+          !qrData
+            ? 'Generate a QR code first'
+            : loadingType
+            ? 'Working...'
             : format === 'copy'
             ? 'Open copy actions'
             : format === 'share'

@@ -2,6 +2,7 @@
   "name": "QR Code Generator",
   "short_name": "QR Gen",
   "description": "Generate custom QR codes for URLs, text, Wi-Fi, vCards and more",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

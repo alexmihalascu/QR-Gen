@@ -10,17 +10,12 @@ cleanupOutdatedCaches();
 
 precacheAndRoute(self.__WB_MANIFEST);
 
+// Fonts are self-hosted and precached with the rest of the build output, so the
+// former runtime routes for fonts.googleapis.com / fonts.gstatic.com are gone.
 registerRoute(
-  ({ url }) => url.origin === 'https://fonts.googleapis.com',
-  new StaleWhileRevalidate({
-    cacheName: 'google-fonts-stylesheets',
-  })
-);
-
-registerRoute(
-  ({ url }) => url.origin === 'https://fonts.gstatic.com',
+  ({ request }) => request.destination === 'font',
   new CacheFirst({
-    cacheName: 'google-fonts-webfonts',
+    cacheName: 'fonts',
     plugins: [
       new CacheableResponsePlugin({
         statuses: [0, 200],

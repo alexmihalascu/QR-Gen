@@ -2,6 +2,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import CssBaseline from '@mui/material/CssBaseline';
+import '@fontsource-variable/space-grotesk';
 import App from './App';
 import { ThemeProvider } from './contexts/ThemeContext';
 import './index.css';
