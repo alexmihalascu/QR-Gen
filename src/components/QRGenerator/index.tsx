@@ -551,7 +551,7 @@ const QRGenerator = (): JSX.Element => {
                         flexWrap: 'wrap'
                       }}>
                       <InfoOutlined sx={{ fontSize: 16 }} />
-                      <Typography variant="subtitle2">Smart Templates</Typography>
+                      <Typography variant="subtitle2" component="h3">Smart Templates</Typography>
                     </Stack>
                     <Stack direction="row" spacing={0.8} sx={{ overflowX: 'auto', pb: 0.3 }}>
                       {availableTemplates.map(template => (
@@ -574,7 +574,7 @@ const QRGenerator = (): JSX.Element => {
                         alignItems: "center"
                       }}>
                         <History fontSize="small" />
-                        <Typography variant="subtitle2">Recent Compositions</Typography>
+                        <Typography variant="subtitle2" component="h3">Recent Compositions</Typography>
                       </Stack>
                       <Tooltip title="Clear history">
                         <IconButton size="small" onClick={() => setHistory([])} aria-label="Clear history">

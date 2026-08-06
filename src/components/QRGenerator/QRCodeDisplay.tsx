@@ -94,7 +94,7 @@ const QRCodeDisplay = forwardRef<HTMLDivElement, QRCodeDisplayProps>(
       >
         <Stack spacing={0.8}>
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.9rem' }}>
+            <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700, fontSize: '0.9rem' }}>
               {title || 'QR Code'}
             </Typography>
             <Typography
